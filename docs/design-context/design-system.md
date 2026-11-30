@@ -1,0 +1,137 @@
+# Design System · BU Manager
+
+**Status:** active
+**Gerado em:** 2026-11-30
+**Responsável:** [PENDENTE]
+
+---
+
+## DS adotado
+
+**Nome:** shadcn/ui + tokens BU Manager
+**Tipo:** [ ] Proprietário  [x] Open source (shadcn/ui, Radix UI, Tailwind CSS)  [x] Tokens criados neste projeto
+**Versão:** versão estável atual do shadcn/ui CLI no início do projeto (registrar no `components.json`)
+**Repositório/Link:** https://ui.shadcn.com
+
+Tokens implementados como **CSS variables** no `globals.css` (convenção do shadcn), consumidas pelo Tailwind. Tema escuro é o padrão; tema claro em `:root[data-theme="light"]` / classe `.light` (via `next-themes`).
+
+> ⚠️ **Valores aproximados**, extraídos visualmente do `screens.pdf`. Validar contraste (ver [accessibility.md](accessibility.md)) ao implementar e registrar os valores finais via `/cortex:design-update`.
+
+---
+
+## Tokens base · Cores
+
+### Neutros e superfícies
+
+| Token (CSS var) | Escuro | Claro [PENDENTE] | Uso |
+|---|---|---|---|
+| `--background` | `#0A0A0A` | `#FAFAFA` | Fundo da página e da sidebar |
+| `--card` | `#141414` | `#FFFFFF` | Cards, painéis |
+| `--muted` | `#1C1C1C` | `#F4F4F5` | Inputs, células livres, sub-cards (ex.: blocos da projeção) |
+| `--border` | `#2A2A2A` | `#E4E4E7` | Bordas de card, divisórias de tabela |
+| `--input` | `#2E2E2E` | `#D4D4D8` | Borda de input |
+| `--foreground` | `#FAFAFA` | `#0A0A0A` | Texto principal, números |
+| `--muted-foreground` | `#A1A1AA` | `#52525B` | Texto secundário, labels de coluna, legendas |
+| `--subtle-foreground` | `#8A8A93` | `#71717A` | Texto terciário (timestamps). **Nunca abaixo de 4.5:1** |
+| `--ring` | `#F97316` | `#EA580C` | Foco |
+
+### Marca e ação
+
+| Token | Escuro | Claro | Uso |
+|---|---|---|---|
+| `--primary` | `#F97316` | `#EA580C` | CTA principal ("Nova proposta", "Enviar para aprovação"), barras de progresso, aba ativa, item ativo da nav (bolinha) |
+| `--primary-foreground` | `#0A0A0A` ou `#FFFFFF` (validar contraste) | `#FFFFFF` | Texto sobre laranja |
+| `--primary-soft` | `#FDBA8C` | `#FED7AA` | Série secundária (ex.: "Contratado a faturar") |
+| `--approve` | `#16A34A` | `#15803D` | **Só** "Aprovar proposta", "Confirmar proposta ganha", "Confirmar" (ação crítica) |
+| `--destructive` | `#DC2626` | `#B91C1C` | Reprovar, revogar, erros |
+
+### Status (semáforo e badges)
+
+Badge = fundo escurecido + borda + texto claro da mesma família.
+
+| Token | Fundo (escuro) | Texto (escuro) | Uso |
+|---|---|---|---|
+| `--status-ok` | `#052E16` | `#4ADE80` | "No alvo", "Disponível", "Recebida", margem ≥ meta |
+| `--status-warn` | `#422006` | `#FACC15` | "Atenção", margem pouco abaixo da meta, "A faturar", 1–30 dias |
+| `--status-crit` | `#450A0A` | `#F87171` | "Crítico", "Em atraso", conflito, sobrealocação, 31+ dias |
+| `--status-info` | `#172554` | `#93C5FD` | "Em andamento", "Em aprovação", "Contratar", callouts informativos |
+| `--status-neutral` | `#262626` | `#D4D4D8` | "Rascunho", "Prevista", "Aguardando início", modelo de contrato |
+
+Callouts (faixa de alerta acima do conteúdo) usam o mesmo par com borda em tom médio (ex.: warn `#A16207`, crit `#7F1D1D`, info `#1E3A8A`, ok `#166534`).
+
+### Gráficos e séries
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--chart-1` | `#F97316` | Realizado / faturado / confirmado |
+| `--chart-2` | `#FDBA8C` | Contratado a faturar |
+| `--chart-3` | `#C026D3` | Pipeline ponderado / em negociação |
+| `--chart-4` | `#2563EB` | Em aprovação |
+| `--chart-5` | `#1E40AF` | Enviada |
+| `--chart-muted` | `#525252` | Orçado, rascunho, perdida, "falta para a meta" |
+| `--chart-partial` | `#9A3412` | Período parcial (mês corrente) |
+| `--alloc-other-bu` | `#4A2A14` | Alocação em outra BU / parcial (mapa de capacidade). Precisa de legenda (ver ux-audit) |
+
+---
+
+## Tipografia
+
+| Família | Uso |
+|---|---|
+| **JetBrains Mono** (700) | Títulos de tela em CAIXA ALTA; números de KPI e de destaque; tokens técnicos (nome de ferramenta MCP, URL) |
+| **Inter** (400/500/600/700) | Todo o resto: corpo, tabelas, labels, botões, navegação |
+
+Carregar via `next/font` (self-hosted). Números em tabelas: `font-variant-numeric: tabular-nums`.
+
+| Token | Família | Tamanho / altura | Peso | Uso |
+|---|---|---|---|---|
+| `text-page-title` | JetBrains Mono | 32/40, `tracking-wide`, UPPERCASE | 700 | "SAÚDE DA BU", "PROPOSTAS" |
+| `text-kpi` | JetBrains Mono | 32/40 | 700 | Valor principal de KPI ("R$ 6,2 mi", "82%") |
+| `text-kpi-lg` | JetBrains Mono | 44/52 | 700 | Destaque único (projeção, margem do resumo) |
+| `text-section` | Inter | 18/28 | 600 | Título de card/seção |
+| `text-body` | Inter | 14/20 | 400 | Corpo, células de tabela |
+| `text-body-strong` | Inter | 14/20 | 600 | Nome de projeto/pessoa em tabela |
+| `text-label` | Inter | 13/18 | 500 | Labels de formulário, cabeçalhos de coluna |
+| `text-caption` | Inter | 12/16 | 400 | Subtítulos, notas, timestamps, breadcrumb |
+| `text-overline` | Inter | 11/16, UPPERCASE, `tracking-wider` | 500 | "UNIDADE DE NEGÓCIO" |
+| `text-badge` | Inter | 11/16 | 600 | Badges |
+
+---
+
+## Espaçamento
+
+**Base:** 4px · **Escala (Tailwind):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64
+
+| Contexto | Valor |
+|---|---|
+| Padding de card | 24px |
+| Gap entre cards | 16–24px |
+| Altura de linha de tabela | 48–56px |
+| Padding de página | 40px (horizontal) / 32px (topo) |
+| Largura da sidebar | 250px |
+| Altura de input e botão | 40px (md), 32px (sm) |
+
+## Border radius
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--radius-sm` | 6px | Badges retangulares, células do mapa de alocação |
+| `--radius` (md) | 8px | Botões, inputs, selects, sub-cards |
+| `--radius-lg` | 12px | Cards, painéis, modais |
+| `--radius-full` | 9999px | Badges pill, avatar, bolinha de nav |
+
+## Elevação
+
+Tema escuro **sem sombras**: separação por cor de superfície e borda de 1px. Modais/popovers: `--card` + borda + sombra sutil apenas no tema claro.
+
+## Layout
+
+- Desktop-first; mínimo suportado **1280px**. Abaixo disso: tabelas com scroll horizontal controlado (ver ux-audit).
+- Grade de KPIs: 4 colunas; painéis: 2 colunas (1:1) ou 2:1 (conteúdo + resumo lateral).
+- Sidebar fixa com seletor de BU no topo e usuário no rodapé.
+
+---
+
+## Figma
+
+Não existe. Ver [figma-references.md](figma-references.md).
