@@ -40,10 +40,10 @@
       "implementation": "ready-for-qa"
     },
     "qa": {
-      "status": "pending",
-      "completedAt": null,
-      "result": "pendente",
-      "rounds": 0
+      "status": "done",
+      "completedAt": "2026-12-01T15:30:00-03:00",
+      "result": "reprovado",
+      "rounds": 1
     },
     "iterate": {
       "status": "pending",
