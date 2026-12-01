@@ -74,6 +74,16 @@
 ### Mensagens de erro
 - Formato: **o que aconteceu + o que fazer**. "Pessoa não cadastrada. Cadastre a pessoa ou corrija o nome na linha 27."
 - Permissão: "Seu perfil não dá acesso a salários individuais. Mostrando o custo agregado." (nunca revelar o valor)
+- Campo obrigatório (1.5.0): imperativo + objeto, sem "é obrigatório": "Preencha o contrato.", "Informe a data de fim do desligamento."
+
+### Telas que o perfil vê mas não edita (1.5.0)
+- Legenda (`text-caption`, `--muted-foreground`) abaixo do título dizendo **quem edita**, sem citar o perfil do usuário nem pedir acesso: "Somente a Diretoria geral e o Diretor da BU editam cargos.", "Somente a Diretoria geral edita metas e a tabela de referência."
+
+### Confirmações (1.5.0)
+- Toast de sucesso: objeto + particípio, ponto final, sem exclamação: "Grade salva.", "2028 criado a partir de 2027."
+
+### Textos de ajuda (1.5.0)
+- Dizem o que a pessoa faz, não o que o sistema faz: "Deixe a linha inteira vazia para um item sem preço em 2027."
 
 ### Títulos
 - Títulos de tela: mono, CAIXA ALTA, curtos (SAÚDE DA BU, REGISTRAR DECISÃO)
@@ -85,3 +95,4 @@
 
 ### Origem e autoria
 - "Pedido por você via Claude · há 4 min"; "Agente (via MCP) criou o cenário B a pedido de Ana S."
+- Ano fiscal criado por cópia (1.5.0): callout `info` na página do **ano criado**: "2028 criado a partir de 2027 com reajuste de 5%" ou "… sem reajuste".

@@ -6,6 +6,43 @@
 
 ---
 
+## [1.5.0] — 2026-12-01
+
+**Tipo:** Atualização
+**Arquivos alterados:** `design-system.md`, `index.md`, `feedback-states.md`, `content-guidelines.md`, `components.md`, `custom-components.md`
+**Responsável:** Davilson de Castro (Tech Lead, responsável pelo design)
+**Justificativa:** fecha os follow-ups do epic-002-cadastros-base (PR #2) e valida o tema claro. Os valores claros documentados antes reprovavam em contraste.
+
+**O que mudou:**
+- **Tema claro validado por contraste (não implementado no código):**
+  - `--primary`/`--ring` `#EA580C` → `#C2410C`: branco sobre `#EA580C` daria 3,6:1 e reprova; sobre `#C2410C` dá 5,2:1. `--primary-foreground` `#FFFFFF` confirmado, também sobre `--approve` (5,0:1).
+  - `--subtle-foreground` `#71717A` → `#63636B` (4,4:1 → 5,4:1 sobre `--muted`).
+  - `--input` `#D4D4D8` → `#8A8A93` (1,5:1 → 3,4:1, mínimo 3:1 para borda de campo).
+  - `--primary-soft` `#FED7AA` → `#EA580C`.
+  - Status claros definidos: fundo `-100`, texto `-800` e borda `-300`, todos ≥ 6,3:1.
+  - Gráficos com coluna clara, todos ≥ 3:1.
+- **Validação de formulário:** `onTouched`. A primeira validação acontece ao sair do campo; depois de um erro, o campo revalida a cada digitação.
+- **Debounce de 300ms:** só para resumo em região `aria-live`.
+- **Microcopy:** padrões de campo obrigatório, legenda "quem edita" para leitura sem edição, toast de sucesso, texto de ajuda e callout de ano criado por cópia.
+- **Exceções:**
+  - Date Picker marcado como não instalado, com `<input type="date">` nativo até a instalação.
+  - MonthlyGrid usa overflow nativo no lugar do ScrollArea e colunas de mês com mínimo de 128px.
+  - Limitação do voltar/avançar do navegador registrada na GridActionBar.
+
+**Dívidas registradas:**
+- **Tema escuro:** `--input` `#2E2E2E` sobre `--background` fica em ≈ 1,5:1 e reprova o mínimo de 3:1 para borda de campo. Propor novo valor em próxima atualização.
+- **MonthlyGrid:** valor com 7 ou mais dígitos corta 1 dígito na célula ativa.
+
+**Fora deste registro:** ficam no `design.md` do épico, via `/cortex:design`:
+- Cargo como Combobox único "Cargo · Nível";
+- histórico do plano mostrando só o contrato;
+- toast "Grade salva." em T5.
+
+**Impacto em features futuras:**
+- Formulários novos usam `mode: 'onTouched'`.
+- Ao implementar o tema claro, copiar os valores desta versão.
+- Nenhuma tela nova deve usar o input de data nativo depois que o Date Picker for instalado.
+
 ## [1.4.0] — 2026-12-01
 
 **Tipo:** Atualização

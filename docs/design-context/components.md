@@ -16,7 +16,7 @@
 | Input | ativo | default, disabled, error; numéricos com sufixo/prefixo (R$, %, meses) e alinhamento à direita |
 | Select | ativo | Filtros (modelo de contrato, margem), seletor de BU |
 | Combobox (Command + Popover) | ativo | Buscar pessoa/cliente/cargo |
-| Date Picker (Calendar + Popover) | ativo | Datas `dd/mm/aaaa`, competência `mês/aaaa` |
+| Date Picker (Calendar + Popover) | ativo · **não instalado** | Datas `dd/mm/aaaa`, competência `mês/aaaa`. Até ser instalado (1.5.0): `<input type="date">` nativo com os tokens de Input; ao instalar, substituir (primeiro uso: datas de início/fim do prestador) |
 | Textarea | ativo | Comentário de aprovação, motivo de renovação/perda |
 | Tabs | ativo | `default`: underline laranja na aba ativa (Mês/Trimestre/Ano, Kanban/Lista, cenários, abas do projeto, cadastros) · `secondary`: underline neutro (`--muted-foreground`) para sub-abas dentro de uma aba (ex.: Resumo do mês / Grade anual); o laranja fica só no nível principal |
 | Table + TanStack Table | ativo | Tabelas densas, ordenação, colunas numéricas à direita, cabeçalho fixo |
@@ -38,7 +38,7 @@
 | Checkbox / Switch | ativo | Opções ("Gerar todas as parcelas como previstas") |
 | Dropdown Menu | ativo | Ações extras por linha |
 | Charts (shadcn charts / Recharts) | ativo | Barras, barras horizontais, empilhadas; ver custom-components |
-| ScrollArea | ativo | Scroll interno estilizado (substitui as scrollbars nativas vistas no protótipo) |
+| ScrollArea | ativo | Scroll interno estilizado (substitui as scrollbars nativas vistas no protótipo). **Exceção (1.5.0):** MonthlyGrid usa overflow nativo com scrollbar estilizada (`.registry-scroll`), porque precisa de ref direta no contêiner para o fade e as colunas fixas |
 
 ---
 
