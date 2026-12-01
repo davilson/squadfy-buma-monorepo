@@ -1,7 +1,9 @@
 # Resumo das ADRs · BU Manager
 
-> Gerado por `/docs-commands:discover` em 2026-11-30 a partir de [docs/technical-context/adr/](../adr/).
-> 10 ADRs · todas **Aceitas** em 30/11/2026 · 0 malformadas.
+> Gerado por `/docs-commands:discover` em 2026-11-30 a partir de [docs/technical-context/adr/](../adr/). Atualizado por `/engineer:discover` em 2026-12-01.
+> 10 ADRs, todas **Aceitas** (0 malformadas):
+> - 2 emendas: ADR-005 (sem 2FA, 30/11) e ADR-008 (grades por revisão, 01/12);
+> - 1 pendência resolvida no código: o arredondamento da ADR-003.
 
 ## Índice
 
@@ -14,7 +16,7 @@
 | [ADR-005](../adr/0005-better-auth-sso-2fa-oauth.md) | Better Auth: Google SSO, OAuth 2.1 para MCP (emendada: sem 2FA) | security / auth | Alto |
 | [ADR-006](../adr/0006-mcp-route-handler.md) | Servidor MCP como Route Handler no Next | api / agents | Alto |
 | [ADR-007](../adr/0007-aws-amplify-hosting.md) | AWS Amplify Hosting com deploy por branch | infra | Médio |
-| [ADR-008](../adr/0008-versionamento-e-congelamento.md) | Versionamento por vigência e congelamento de propostas | domain / data | Alto |
+| [ADR-008](../adr/0008-versionamento-e-congelamento.md) | Versionamento por vigência e congelamento de propostas (emendada: grades anuais por revisão) | domain / data | Alto |
 | [ADR-009](../adr/0009-permissoes-no-servidor-e-auditoria.md) | Permissões no servidor + auditoria de toda escrita | security | Alto |
 | [ADR-010](../adr/0010-precificacao-markup-por-componente.md) | Precificação por markup sobre custo, por componente | domain / business | Alto |
 
@@ -47,11 +49,16 @@
 ### ADR-003 · Centavos inteiros e basis points — Alto
 **Decisão:** R$ persistidos como inteiro em centavos (`Number.isSafeInteger`); percentuais em bp. Cálculo com `decimal.js` em `src/domain/money`; arredondar só no resultado final. Branded types `Cents`/`BasisPoints`. Formatação só na UI.
 **Obrigatório:** nunca float; conversão explícita na entrada (`parseBRL` → `Cents`).
-**Pendente:** modo de arredondamento (half-even vs. half-up) a confirmar contra a planilha.
+**Resolvido no código (epic-002):** `ROUND_HALF_UP`, igual ao `ROUND` do Google Sheets (`src/domain/money/decimal.ts`). O caso de referência é o custo do prestador, R$ 11.600,00/mês e R$ 72,50/h. Ainda falta conferir contra a planilha de precificação quando o motor de propostas existir.
 
 ### ADR-008 · Vigências e congelamento — Alto
 **Decisão:** custo da pessoa, tabela de referência, alíquota e metas têm `validFrom/validTo`; alterar = nova vigência. Proposta → versões (imutáveis após envio) → cenários. Envio para aprovação grava snapshot completo dos insumos e do resultado. Rascunho recalcula com custos vigentes.
 **Obrigatório:** nada financeiro é apagado (`archivedAt`, estorno, reversão). Índice `(entityId, validFrom)` para consultas "vigente em data X".
+**Emenda 01/12/2026 (epic-002):** cadastros mensais usam **revisão por (entidade, ano fiscal)** em vez de `validFrom/validTo`. Isso vale para tabela de referência, preço de item, plano do prestador e metas.
+- A implementação é o plugin `yearPlanPlugin`: revisão `n+1` imutável, a anterior com `isCurrent:false` + `supersededAt`.
+- Índice parcial único `isCurrent:true` por (entidade, ano).
+- Revisão desatualizada gera `conflict`.
+- Ano N+1 nasce copiado de N, sem sobrescrever.
 
 ### ADR-010 · Markup por componente — Alto
 **Decisão:** versão/cenário = lista de componentes (`squad`, `infra`, `licenses`, `vendors`, `media_other`), cada um com `markupBp`, desconto e `taxRateBp`. Imposto por gross-up: `contrato = semImposto ÷ (1 − alíquota)`. Margem vs. meta = margem sobre valor sem imposto; DTO traz as três leituras. Tabela por cargo vira só referência/alerta.
@@ -66,7 +73,8 @@
 ### ADR-009 · Permissões no servidor + auditoria — Alto
 **Decisão:** `can(actor, action, resource)` declarativo, escopado por BU; filtragem por campo no DTO (`serializePerson`); pessoa compartilhada → só custo rateado da BU do actor. `audit_events` append-only na mesma transação da escrita; leituras sensíveis também auditadas.
 **Obrigatório:** dado sensível não sai do servidor. Salário/encargos criptografados em repouso.
-**Pendente:** mecanismo de criptografia (Queryable Encryption/CSFLE vs. aplicação + KMS).
+**Pendente (ADR-011):** mecanismo de criptografia (Queryable Encryption/CSFLE vs. aplicação + KMS).
+**Enquanto pendente:** só dados fictícios de contrato, em qualquer ambiente. Contrato e custo ficam fora do DTO sem `person.salary.view` (`serializeProvider`) e mascarados no log e na auditoria.
 
 ## API / agents
 
@@ -87,7 +95,7 @@
 
 1. Integração Google Slides/Drive (OAuth do usuário vs. service account)
 2. Processamento assíncrono no Amplify
-3. Criptografia de salário (Queryable Encryption/CSFLE vs. aplicação)
+3. **ADR-011:** criptografia de salário (Queryable Encryption/CSFLE vs. aplicação). **Bloqueia valores reais de contrato.**
 4. Alíquota de imposto versionada (reforma tributária)
 
 Ver também [ARCHITECTURE_CHALLENGES.md](../ARCHITECTURE_CHALLENGES.md).
