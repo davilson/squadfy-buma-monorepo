@@ -1,0 +1,39 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# next.js
+/.next/
+/.next-e2e/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+pnpm-debug.log*
+.vercel
+
+# cortex (local, gerado pelo boot)
+docs/.cortex/sessions-manifest.json
+docs/.cortex/.cortex-context.json
+docs/.cortex/.cortex-index.json
+docs/.cortex/.cortex-fingerprint.json
+
+# claude local
+.claude/settings.local.json

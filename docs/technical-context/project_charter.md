@@ -29,7 +29,7 @@ Precificação, alocação e faturamento vivem em planilhas Google Sheets, e os 
 ## Escopo
 
 **Dentro (por fase, ver [roadmap](../business-context/PRODUCT_STRATEGY.md#roadmap))**
-1. Fundação: auth (SSO + 2FA), perfis, auditoria, cadastros (pessoas com custo versionado, cargos, tabela de referência, clientes, ferramentas, BUs e **metas**), alocação.
+1. Fundação: auth (SSO Google), perfis, auditoria, cadastros (pessoas com custo versionado, cargos, tabela de referência, clientes, ferramentas, BUs e **metas**), alocação.
 2. Propostas: componentes, precificação, cenários, renovação, funil, aprovação, decisão ganha/perdida.
 3. Projetos: cronograma por modelo de contrato, NF, recebimentos, importação do realizado.
 4. Dashboard: indicadores, semáforos, projeção, visão consolidada.

@@ -1,60 +1,74 @@
 # Guia do codebase
 
-> **Estrutura planejada.** Ainda não existe código. Ao criar o projeto, siga este layout ou atualize este guia.
+> **Estrutura parcialmente implementada.** O épico 001 (fundação: auth, perfis, auditoria, shell) criou o primeiro código. Itens marcados *(planejado)* ainda não existem; ao criá-los, siga este layout ou atualize este guia.
 
 ## Estrutura de diretórios
 
 ```
 squadfy-buma-monorepo/
 ├── docs/                         # contexto de negócio, técnico e design (Cortex)
+├── scripts/
+│   ├── seed.ts                   # seed idempotente: BU Heineken + convite da 1ª Diretoria geral (pnpm db:seed)
+│   └── indexes.ts                # sincroniza os índices dos schemas (pnpm db:indexes)
 ├── src/
+│   ├── proxy.ts                  # Next 16 (antigo middleware): sem cookie de sessão → /login. Não é autorização
 │   ├── app/                      # Next.js App Router: só UI e adaptadores HTTP
-│   │   ├── (auth)/login/         # Entrar com Google Workspace + 2FA
-│   │   ├── (app)/                # layout com sidebar e seletor de BU
-│   │   │   ├── saude/            # Saúde da BU (dashboard)
-│   │   │   ├── consolidado/      # Visão consolidada (Diretoria geral)
-│   │   │   ├── propostas/        # kanban/lista, [id], [id]/cenarios, [id]/decisao
-│   │   │   ├── alocacao/         # mapa de capacidade
-│   │   │   ├── projetos/         # lista, [id] (faturamento, time, realizado, aditivos)
-│   │   │   ├── cadastros/        # tabela de referência, pessoas, cargos, ferramentas, clientes, BUs e metas
-│   │   │   ├── realizado/        # importação mensal
-│   │   │   ├── agentes/          # servidor MCP, confirmações pendentes, auditoria
-│   │   │   └── usuarios/         # usuários e perfis
+│   │   ├── (auth)/login/         # Entrar com Google Workspace
+│   │   ├── (app)/                # layout com sidebar e seletor de BU (bu-cookie.ts, actions.ts)
+│   │   │   ├── _lib/             # helpers das Server Actions (run-action.ts: erro tipado → mensagem pt-BR)
+│   │   │   ├── usuarios/         # usuários e perfis (convidar, alterar, desativar, reativar)
+│   │   │   ├── agentes/
+│   │   │   │   └── auditoria/    # auditoria (filtro Tela/Agente e período); servidor MCP e confirmações (planejado)
+│   │   │   ├── saude/            # (planejado) Saúde da BU (dashboard)
+│   │   │   ├── consolidado/      # (planejado) Visão consolidada (Diretoria geral)
+│   │   │   ├── propostas/        # (planejado) kanban/lista, [id], [id]/cenarios, [id]/decisao
+│   │   │   ├── alocacao/         # (planejado) mapa de capacidade
+│   │   │   ├── projetos/         # (planejado) lista, [id] (faturamento, time, realizado, aditivos)
+│   │   │   ├── cadastros/        # (planejado) tabela de referência, pessoas, cargos, ferramentas, clientes, BUs e metas
+│   │   │   └── realizado/        # (planejado) importação mensal
 │   │   └── api/
 │   │       ├── auth/[...all]/route.ts    # Better Auth
-│   │       ├── mcp/route.ts              # servidor MCP (Streamable HTTP, sem estado)
-│   │       ├── jobs/[name]/route.ts      # gatilhos protegidos (EventBridge): atraso diário etc.
-│   │       └── export/[kind]/route.ts    # exportações .xlsx/.csv
+│   │       ├── mcp/route.ts              # (planejado) servidor MCP (Streamable HTTP, sem estado)
+│   │       ├── jobs/[name]/route.ts      # (planejado) gatilhos protegidos (EventBridge): atraso diário etc.
+│   │       └── export/[kind]/route.ts    # (planejado) exportações .xlsx/.csv
 │   ├── domain/                   # PURO: sem I/O, sem Next, sem Mongoose
-│   │   ├── money/                # Cents, Bp, decimal.js, arredondamento, parse/format
-│   │   ├── cost/                 # custo da pessoa, custo médio do cargo
-│   │   ├── pricing/              # componentes, markup, desconto, gross-up, margens
-│   │   ├── proposal/             # máquina de estados, regras de aprovação, snapshot
-│   │   ├── allocation/           # sobrealocação, rateio, ociosidade, previsão
-│   │   ├── billing/              # cronogramas por modelo de contrato, aging
-│   │   ├── actuals/              # validação de planilha, margem real
-│   │   └── indicators/           # pipeline ponderado, projeção, semáforo
+│   │   ├── access/               # perfis, status, e-mail/domínio, invariantes (ex.: sempre há uma Diretoria geral)
+│   │   ├── shared/               # DomainError tipado, IDs (branded types)
+│   │   ├── money/                # (planejado) Cents, Bp, decimal.js, arredondamento, parse/format
+│   │   ├── cost/                 # (planejado) custo da pessoa, custo médio do cargo
+│   │   ├── pricing/              # (planejado) componentes, markup, desconto, gross-up, margens
+│   │   ├── proposal/             # (planejado) máquina de estados, regras de aprovação, snapshot
+│   │   ├── allocation/           # (planejado) sobrealocação, rateio, ociosidade, previsão
+│   │   ├── billing/              # (planejado) cronogramas por modelo de contrato, aging
+│   │   ├── actuals/              # (planejado) validação de planilha, margem real
+│   │   └── indicators/           # (planejado) pipeline ponderado, projeção, semáforo
 │   ├── server/                   # só servidor ('server-only')
-│   │   ├── services/             # casos de uso: authz + transação + domínio + repositório + auditoria
-│   │   ├── authz/                # matriz de perfis, can(), serializadores com filtro de campo
-│   │   ├── audit/                # audit_events append-only
-│   │   ├── db/                   # conexão Mongoose (cache global), models, índices
-│   │   ├── repositories/         # acesso a dados por agregado
-│   │   ├── auth/                 # configuração do Better Auth, getActor()
-│   │   ├── mcp/                  # registro das ferramentas, schemas Zod, pending actions
-│   │   ├── jobs/                 # tarefas assíncronas (deck, importação grande)
-│   │   └── integrations/google/  # Slides/Drive (pendente)
+│   │   ├── services/             # casos de uso: authz + transação + domínio + repositório + auditoria; dto/
+│   │   ├── authz/                # matriz de perfis, can()/assert, itens de navegação por perfil
+│   │   ├── audit/                # record() append-only em audit_events + redaction
+│   │   ├── db/                   # conexão Mongoose (cache global), withTransaction, models, plugins, índices
+│   │   ├── repositories/         # acesso a dados por agregado (inclui access-locks)
+│   │   ├── auth/                 # configuração do Better Auth, gate de convite, getActor()
+│   │   ├── env.ts, log.ts        # env validado (Zod) e logger pino com redaction
+│   │   ├── request-context.ts    # requestId por requisição
+│   │   ├── mcp/                  # (planejado) registro das ferramentas, schemas Zod, pending actions
+│   │   ├── jobs/                 # (planejado) tarefas assíncronas (deck, importação grande)
+│   │   └── integrations/google/  # (planejado) Slides/Drive
 │   ├── components/
 │   │   ├── ui/                   # shadcn/ui (gerado)
-│   │   └── <feature>/            # componentes por tela
-│   └── lib/                      # utilitários sem regra de negócio (datas, formatação)
+│   │   ├── shell/                # sidebar, seletor de BU, menu do usuário, cabeçalho
+│   │   ├── feedback/             # estado vazio, badge de status, skeleton
+│   │   └── <feature>/            # componentes por tela (users/, audit/)
+│   └── lib/                      # utilitários sem regra de negócio (formatação, rótulos, auth-client)
 ├── tests/
-│   ├── fixtures/reference/       # casos de referência da planilha (MyBar 2027 etc.)
+│   ├── setup/                    # Mongo em memória (replSet), factories, stub de server-only
 │   ├── integration/              # serviços + Mongo (replSet em memória)
 │   ├── permissions/              # matriz perfil × ação × campo (tela e MCP)
-│   └── e2e/                      # Playwright
-├── amplify.yml                   # build do Amplify
-└── .github/workflows/ci.yml
+│   ├── e2e/                      # Playwright (Mongo em memória + next dev isolado)
+│   └── fixtures/reference/       # (planejado) casos de referência da planilha (MyBar 2027 etc.)
+├── docker-compose.yml            # mongo:7 em replica set rs0 para dev
+├── amplify.yml                   # (planejado) build do Amplify
+└── .github/workflows/ci.yml      # (planejado)
 ```
 
 Testes unitários do domínio ficam ao lado do código: `src/domain/**/*.test.ts`.
@@ -83,6 +97,18 @@ Verificar com regra de lint (`no-restricted-imports` ou `eslint-plugin-boundarie
 ## Coleções MongoDB (previstas)
 
 `business_units`, `bu_goals`, `clients`, `roles`, `reference_price_tables` (versões), `people`, `person_cost_terms` (vigências), `tools`, `tax_rates` (vigências, se D5 confirmar), `allocations`, `proposals`, `proposal_versions` (componentes, cenários, snapshot), `projects`, `contract_amendments`, `installments`, `actuals_imports`, `actuals_entries`, `pending_actions`, `audit_events`, `idempotency_keys`, `jobs`, além das coleções do Better Auth.
+
+### Já implementadas (epic-001)
+
+| Coleção | Campos principais | Índices | Regras |
+|---|---|---|---|
+| `user_profiles` | `email` (lower), `authUserId?`, `name?`, `role`, `buIds[]`, `status` (`invited`/`active`/`deactivated`), `invitedBy`, `invitedAt`, `activatedAt?`, `archivedAt?`, `version` | `email` único; `authUserId` único parcial; `status`; `(role, status)` | Perfil e BUs **fora** dos claims do Better Auth, lidos a cada requisição; sem delete |
+| `business_units` | `name`, `slug`, `archivedAt?`, `version` | `slug` único | Só leitura + seed neste épico; sem delete |
+| `audit_events` | `at`, `actorId?`, `actorEmail?`, `origin` (`screen`/`agent`/`system`), `mcpClient?`, `action`, `entity`, `entityId`, **`buIds: ObjectId[]`** (união das BUs de antes e depois), `before`, `after`, `requestId`, `idempotencyKey?` | `(at, _id)`; `(buIds, at)`; `(origin, at)`; `(actorId, at)` | Append-only (update/delete bloqueados no model); `buIds` escopa a consulta do Diretor da BU (vê o evento se tocar qualquer BU sua, além dos próprios eventos); `before/after` com redaction de campos sensíveis; `system` = seed/jobs |
+| `access_locks` | `_id` (nome do guarda, ex.: `general_directors`), `seq` | só `_id` | Documento-guarda contra write skew: o serviço faz `$inc` no guarda dentro da transação antes de contar Diretorias gerais ativas, forçando WriteConflict entre transações concorrentes (o `withTransaction` re-tenta e relê). Garante "sempre há uma Diretoria geral ativa". Acesso só via `accessLocksRepo` |
+| Better Auth | `user`, `session`, `account`, `verification` | gerenciados pela lib | Desativar um perfil apaga as `session` do usuário na mesma transação |
+
+Convenções (plugin `src/server/db/plugins/base.ts`): `createdAt/updatedAt`, `version` para controle otimista (update com versão desatualizada → `conflict`), `archivedAt` em vez de delete, `strict: 'throw'`.
 
 ## Integrações externas
 

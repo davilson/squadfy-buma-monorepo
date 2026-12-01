@@ -26,7 +26,6 @@
 | Sintoma | Causa | Ação |
 |---|---|---|
 | Login Google recusado | E-mail fora do domínio do Workspace ou usuário não convidado | Verificar `ALLOWED_GOOGLE_DOMAIN` e o convite |
-| Loop de 2FA | Relógio do dispositivo dessincronizado | Validar a janela TOTP; códigos de recuperação |
 | Cliente MCP não autentica | Metadados OAuth, redirect URI ou PKCE | Conferir `/.well-known/oauth-protected-resource` e o registro do cliente |
 | Perfil alterado não reflete | Perfil em cache ou no token | Perfil é carregado do banco a cada requisição ([ADR 0005](adr/0005-better-auth-sso-2fa-oauth.md)) |
 

@@ -87,7 +87,7 @@ Prazo âncora: **início do ano fiscal 2027**. As propostas e metas de 2027 prec
 
 | Fase | Conteúdo | Meta de prazo |
 |---|---|---|
-| 1 · Fundação | Cadastros, custo da pessoa versionado, tabela de referência, alocação, permissões, SSO + 2FA, auditoria | Até dez/2026 |
+| 1 · Fundação | Cadastros, custo da pessoa versionado, tabela de referência, alocação, permissões, SSO Google, auditoria | Até dez/2026 |
 | 2 · Propostas | Componentes, markup/desconto/imposto, cenários, renovação vs. contrato anterior, funil, aprovação, deck no Slides | Até jan/2027 (MyBar 2027) |
 | 3 · Projetos | Criação automática, cronograma por modelo de contrato, NF, recebimentos, importação do realizado | 1º tri/2027 |
 | 4 · Dashboard | Quatro indicadores, metas, semáforos, projeção anual, visão consolidada | 1º–2º tri/2027 |

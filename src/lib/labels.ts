@@ -1,0 +1,41 @@
+import type { Role } from '@/domain/access/roles'
+import type { ProfileStatus } from '@/domain/access/profile'
+
+/** Textos de interface (pt-BR). Código em inglês; o usuário vê só estes rótulos. */
+export const ROLE_LABELS: Record<Role, string> = {
+  general_director: 'Diretoria geral',
+  bu_director: 'Diretor da BU',
+  manager: 'Gestor',
+  viewer: 'Leitura',
+}
+
+export const STATUS_LABELS: Record<ProfileStatus, string> = {
+  invited: 'Convite pendente',
+  active: 'Ativo',
+  deactivated: 'Desativado',
+}
+
+export const STATUS_TONE: Record<ProfileStatus, 'info' | 'ok' | 'neutral'> = {
+  invited: 'info',
+  active: 'ok',
+  deactivated: 'neutral',
+}
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  'user.invite': 'Convidou usuário',
+  'user.activate': 'Primeiro acesso',
+  'user.update_access': 'Alterou acesso',
+  'user.deactivate': 'Desativou acesso',
+  'user.reactivate': 'Reativou acesso',
+  'seed.business_unit': 'Criou BU (carga inicial)',
+  'seed.user_profile': 'Convidou usuário (carga inicial)',
+}
+
+export const AUDIT_FIELD_LABELS: Record<string, string> = {
+  email: 'E-mail',
+  role: 'Perfil',
+  buIds: 'BUs',
+  status: 'Status',
+  name: 'Nome',
+  sessionsRevoked: 'Sessões encerradas',
+}

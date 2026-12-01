@@ -13,7 +13,7 @@
 | UI | shadcn/ui + Tailwind CSS · TanStack Table · Recharts · tema escuro |
 | Banco | MongoDB Atlas (replica set) + Mongoose · validação com Zod |
 | Dinheiro | Inteiros em **centavos**; percentuais em **basis points**; `decimal.js` nos cálculos |
-| Auth | Better Auth: Google Workspace SSO, 2FA (TOTP), OAuth 2.1 provider para MCP |
+| Auth | Better Auth: Google Workspace SSO (sem 2FA), OAuth 2.1 provider para MCP |
 | Agentes | Servidor MCP em Route Handler (`/api/mcp`, Streamable HTTP, sem estado) |
 | Hospedagem | AWS Amplify Hosting (main → prod, staging, previews por PR) |
 | CI | GitHub Actions: lint, typecheck, testes |

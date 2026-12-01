@@ -1,0 +1,11 @@
+import 'server-only'
+import { getConnection } from './connection'
+import { auditEventModel } from './models/audit-event'
+import { businessUnitModel } from './models/business-unit'
+import { userProfileModel } from './models/user-profile'
+
+/** Cria/ajusta os índices declarados nos schemas. Rodar em deploy e no setup local. */
+export async function syncAllIndexes(): Promise<void> {
+  const conn = await getConnection()
+  await Promise.all([userProfileModel(conn), businessUnitModel(conn), auditEventModel(conn)].map((m) => m.syncIndexes()))
+}
