@@ -4,14 +4,13 @@
 - Nome: BU Manager | Perfil: Tech Lead | Stack: Next.js + MongoDB/Mongoose + Better Auth + Amplify
 - Regras críticas: 10 | ADRs: 10
 - Design Context: shadcn/ui + tokens BU Manager (tema escuro canônico, sem Figma)
-- Fase: greenfield — nenhum código ainda
+- Fase: fundação entregue (epic-001 mergeado); próximos épicos a planejar
 
 ## Session Ativa
-- Epic: epic-001-fundacao-plataforma | Status: spec_closed
-- Arquivos: context.md ✓  architecture.md ✓  plan.md ✗
+- Epic: nenhum | Status: nenhum
 
 ## Histórico Recente
-- epic-001-fundacao-plataforma — spec_closed (30/11/2026) · sem Linear · ADR-005 emendada (sem 2FA)
+- epic-001-fundacao-plataforma — closed (01/12/2026) · PR #1 mergeado · modo solo (design-spec, design-qa) · 4 divergências de design para o Designer
 
 ## Cache
 - Boot: 2026-11-30T20:32:01-03:00
