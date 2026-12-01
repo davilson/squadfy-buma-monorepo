@@ -188,7 +188,7 @@ export function ProvidersTable({
               }
             />
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border bg-card px-2">
+            <div className="relative overflow-x-auto rounded-xl border border-border bg-card px-2">
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -23,6 +23,7 @@ import {
 import { ArchiveDialog, BlockedMenuItem, blockedReasonText } from './archive-dialog'
 import { BusinessUnitDialog, type BusinessUnitActions } from './business-unit-dialog'
 import type { ActionResponse, BusinessUnitRow, Option } from './types'
+import { useRegistryEditing } from './registry-editing'
 
 export interface BusinessUnitTableActions extends BusinessUnitActions {
   archiveBusinessUnit: (input: { id: string; version: number }) => Promise<ActionResponse>
@@ -43,6 +44,8 @@ export function BusinessUnitsTable({
   const [editing, setEditing] = useState<BusinessUnitRow | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [archiving, setArchiving] = useState<BusinessUnitRow | null>(null)
+  // Com as metas em edição, as ações de cabeçalho somem e "Salvar" é a única ação (design.md).
+  const gridEditing = useRegistryEditing()
 
   return (
     <Card>
@@ -50,7 +53,7 @@ export function BusinessUnitsTable({
         <CardTitle>
           <h2 className="text-section">BUs</h2>
         </CardTitle>
-        {canManage ? (
+        {canManage && !gridEditing ? (
           <CardAction>
             <Button
               variant="outline"

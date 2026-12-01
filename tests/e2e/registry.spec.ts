@@ -1,4 +1,17 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/session'
+
+/** A página nunca rola na horizontal: só a grade rola (QA de design, rodada 1, pendência 1). */
+async function expectNoPageOverflow(page: Page) {
+  await page.locator('.registry-scroll').first().waitFor()
+  const { scroll, viewport } = await page.evaluate(async () => {
+    // Rola cada grade até dezembro: é aí que o texto oculto das células escapava do contêiner.
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('.registry-scroll'))) el.scrollLeft = el.scrollWidth
+    await new Promise((r) => requestAnimationFrame(() => r(null)))
+    return { scroll: document.documentElement.scrollWidth, viewport: window.innerWidth }
+  })
+  expect(scroll).toBeLessThanOrEqual(viewport)
+}
 
 /** Cadastros e metas (épico 002). Dados fictícios — ADR-011 pendente. */
 test.describe('Cadastros · BUs e metas', () => {
@@ -102,6 +115,8 @@ test.describe('Cadastros · Cargos e Tabela de referência', () => {
     await expect(confirm).toContainText('passa a valer com 12 células alteradas em 1 cargo. Propostas já enviadas mantêm os valores congelados.')
     await confirm.getByRole('button', { name: 'Salvar revisão 1' }).click()
     await expect(page.getByText('Grade salva · revisão 1.')).toBeVisible()
+    await page.getByRole('tab', { name: 'Grade anual' }).click()
+    await expectNoPageOverflow(page)
 
     // Resumo do mês: preço/hora = mês ÷ 160
     await page.getByRole('tab', { name: 'Resumo do mês' }).click()
@@ -159,6 +174,7 @@ test.describe('Cadastros · Itens de custo e Prestadores', () => {
     }
     await page.getByRole('button', { name: 'Salvar' }).click()
     await expect(page.getByText('Grade salva.')).toBeVisible()
+    await expectNoPageOverflow(page)
 
     // Prestador
     await page.getByRole('link', { name: 'Prestadores' }).click()
@@ -190,6 +206,10 @@ test.describe('Cadastros · Itens de custo e Prestadores', () => {
     await confirm.getByRole('button', { name: 'Salvar revisão 1' }).click()
     await expect(page.getByText('Grade salva · revisão 1.')).toBeVisible()
     await expect(page.getByText('R$ 72,50')).toBeVisible()
+    await expectNoPageOverflow(page)
+    // KPI numa linha só (pendência 2): a altura do valor é a de uma linha (40px)
+    const kpi = page.getByText('R$ 11.600,00', { exact: true })
+    expect((await kpi.boundingBox())!.height).toBeLessThanOrEqual(40)
     const planUrl = page.url()
 
     // Gestor (vê cadastros da BU, não vê salário): o valor nem chega à página

@@ -223,7 +223,7 @@ export function MonthlyGrid({
           tabIndex={0}
           role="region"
           aria-label={`${ariaName ?? `Grade de ${year}`}, role horizontalmente`}
-          className="registry-scroll overflow-x-auto rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="registry-scroll relative overflow-x-auto rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           style={{ scrollPaddingLeft: 200, scrollPaddingRight: total ? totalWidth : 0 }}
         >
           <table className="w-max border-collapse text-sm tabular-nums">

@@ -41,23 +41,23 @@ Ordem das abas: **Tabela de referência · Prestadores · Cargos · Itens de cus
 | Grade em edição | Ctrl+Shift+→ ou botão `icon-sm` (ArrowRightToLine) na célula | Copia o valor da célula para os meses seguintes até dezembro |
 | Grade (teclado) | Tab | Entra na grade **uma vez** (roving tabindex); setas movem entre células; Home/End vão ao início e ao fim da linha; Enter edita ou confirma; Esc desfaz a digitação da célula |
 | Grade em edição | "Salvar" em **T1 ou T3** | Abre AlertDialog com o impacto (ver Microcopy); "Salvar revisão N" grava e mostra toast |
-| Grade em edição | "Salvar" em **T5 ou T7** | Grava direto e mostra toast "Grade salva · revisão N." |
+| Grade em edição | "Salvar" em **T5 ou T7** | Grava direto e mostra toast: T7 "Metas salvas · revisão N."; T5 "Grade salva." (em T5 cada item tem revisões próprias, não há número de revisão da grade — aceito no QA, 01/12/2026) |
 | Grade em edição | "Descartar alterações" ou sair da tela | AlertDialog "Descartar alterações?" (também no `beforeunload`) |
 | Grade em edição | Célula inválida | Mensagem própria ligada por `aria-describedby`; a GridActionBar lista os erros como links que focam a célula; "Salvar" fica desabilitado |
 | Grade em edição | Offline | "Salvar" desabilitado, com Tooltip de "sem conexão" |
-| T3 em edição | Alterar contrato ou itens | Os KpiCards recalculam (debounce de 300ms, sem animar números) e aparece o Badge neutral "Prévia, não salva" |
+| T3 em edição | Alterar contrato ou itens | Os KpiCards recalculam na hora (sem debounce: não são região `aria-live`, ver feedback-states 1.5.0; sem animar números) e aparece o Badge neutral "Prévia, não salva" |
 | T3 | Marcar o checkbox "todo o ano" de um item | Marca todos os meses com preço (fica tri-state quando parcial) |
 | T3 | Menu do cabeçalho de mês | "Copiar de <mês anterior>" · "Desmarcar todos" |
 | T3 | Combobox "Adicionar item" | Lista itens ativos com preço no ano; ao adicionar, marca todos os meses com preço |
 | T1, T3, T5, T7 | "Criar 2028 a partir de 2027" | Dialog D1 com o impacto; cria a revisão 1 do novo ano e navega para `?ano=2028` |
-| T1, T3, T7 | "Ver histórico" | Sheet D2 da grade; ao selecionar uma revisão, mostra a grade dela em leitura com as diferenças marcadas |
+| T1, T3, T7 | "Ver histórico" | Sheet D2 da grade; ao selecionar uma revisão, mostra a grade dela em leitura com as diferenças marcadas. Em T3 a grade da revisão mostra só a linha de contrato (aceito no QA) |
 | T5 | Menu da linha → "Ver histórico de preços" | Sheet D2 **do item** (em T5 cada item tem revisões próprias; não existe histórico da grade inteira) |
 | T1 | Sub-aba "Resumo do mês" + Select "Mês" | Tabela da tela 13 para o mês escolhido (padrão: mês corrente no ano corrente, senão janeiro) |
 | T2 | Clicar na linha ou em "Abrir plano" | Navega para T3 mantendo `?ano=` |
 | T2 | Ordenar coluna | `aria-sort` atualizado |
 | T4, T5, T6, T7 | "Arquivar" no menu da linha | AlertDialog com o impacto; se houver bloqueio, o item fica **desabilitado** com o motivo no Tooltip e em texto oculto |
 | T7 | "Distribuir valor anual igualmente" | Abre Input "Valor anual" + "Distribuir valor"; o resto vai para os primeiros meses |
-| Formulários | Sair do campo / enviar | react-hook-form + Zod, validação on blur + on submit, erro inline abaixo do campo |
+| Formulários | Sair do campo / enviar | react-hook-form + Zod, `mode: 'onTouched'` (1ª validação ao sair do campo ou no envio; depois revalida a cada digitação — feedback-states 1.5.0), erro inline abaixo do campo |
 
 ---
 
@@ -148,7 +148,7 @@ As regras de negócio completas estão em [`../context.md`](../context.md), regr
 | T1 | Sem base (Tooltip) | "Nenhum prestador ativo neste cargo e nível em 2027." |
 | T1 | Sem permissão | "Seu perfil não dá acesso a custos individuais. A margem implícita não é exibida." |
 | T1 | Salvar (AlertDialog) | "Ao confirmar, a tabela de referência de 2027 passa a valer com 5 células alteradas em 3 cargos. Propostas já enviadas mantêm os valores congelados." · "Salvar revisão 5" |
-| T1 | Callout info (ano seguinte copiado) | "2028 criado a partir de 2027 com reajuste de 6%. Propostas já enviadas mantêm os valores congelados." |
+| T1 | Callout info (na página do **ano criado**, aceito no QA) | "2028 criado a partir de 2027 com reajuste de 6%. Propostas já enviadas mantêm os valores congelados." |
 | T1 | Vazio (ano) | "Nenhum preço de referência para 2028. Crie 2028 a partir de 2027 ou preencha a grade." · CTA "Criar 2028 a partir de 2027" · secundário "Preencher grade" |
 | T1 | Vazio (cargos) | "Nenhum cargo cadastrado. Cadastre os cargos para montar a tabela de referência." · CTA "Ir para Cargos" |
 | T2 | Colunas | "Prestador", "Cargo", "Nível", "BU" (só para a Diretoria geral), "Status", "Contrato no ano", "Custo mensal (diluído)", "Custo/hora" |
@@ -161,7 +161,7 @@ As regras de negócio completas estão em [`../context.md`](../context.md), regr
 | T2 | Vazio | "Nenhum prestador cadastrado em BU Heineken. Cadastre o primeiro prestador para calcular custos." · CTA "Novo prestador" |
 | T2 | Filtro vazio | "Nenhum prestador com esses filtros." · "Limpar filtros" |
 | T2 | Sem plano | Badge "Sem plano em 2028" |
-| T2/T3 | Dialog | Título "Novo prestador" / "Editar dados" · labels "Nome", "E-mail" (placeholder "Opcional"), "Cargo", "Nível", "BU", "Status", "Início", "Fim" (placeholder "Opcional") · botões "Cadastrar prestador" / "Salvar" |
+| T2/T3 | Dialog | Título "Novo prestador" / "Editar dados" · labels "Nome", "E-mail" (placeholder "Opcional"), "Cargo" (Combobox único "Cargo · Nível", placeholder "Escolha cargo e nível" — aceito no QA), "BU" (só com 2+ BUs), "Status", "Início", "Fim" (helper "Opcional": data nativa não tem placeholder) · botões "Cadastrar prestador" / "Salvar" |
 | T2/T3 | Validação | "Informe o nome do prestador." · "Escolha um cargo." · "A data de fim precisa ser depois do início." · "E-mail inválido. Confira o endereço." |
 | T2/T3 | Toast | "Prestador cadastrado." · "Dados do prestador atualizados." |
 | T3 | KPIs | "Custo mensal (diluído)" — caption "(contrato + 13ª nota + itens) ÷ 12" · "Custo/hora" — "custo mensal ÷ 160 h" · "Custo anual" — "2027" · "Contrato no ano" — "12 notas + 13ª de dezembro" |
@@ -310,7 +310,7 @@ Registrados no Design Context em 01/12/2026 (CHANGELOG 1.1.0–1.3.0):
 1. **Fórmula só no domínio.** A prévia dos KPIs em T3 usa `providerYearCost` de `src/domain/cost`. Se o lint de fronteira impedir `components → domain`, use uma Server Action de leitura para a prévia. Nunca reimplemente a fórmula no client.
 2. **Suspense por bloco.** O `loading.tsx` do segmento cobre só o cabeçalho e as abas; KPIs, grade e matriz ficam em `Suspense` separados.
 3. **Checagem de permissão no `layout.tsx`** de `/cadastros` e de `/cadastros/prestadores/[id]`, para o 404 sair real antes do streaming (aprendizado do epic-001, fase 5).
-4. **Formulários com react-hook-form + Zod** (FormField do shadcn), validação on blur + on submit. Não repita o desvio A18 do epic-001.
+4. **Formulários com react-hook-form + Zod** (FormField do shadcn), `mode: 'onTouched'` (feedback-states 1.5.0). Não repita o desvio A18 do epic-001.
 5. **Tabela semântica** (`<table>`, `<th scope>`), não `role="grid"` custom; o roving tabindex fica sobre as células.
 6. **Server Actions como props** dos componentes (o lint proíbe `components → app`; aprendizado do epic-001).
 7. **Dados fictícios** em dev, preview e E2E (ADR-011 pendente). Nada de valor real de contrato.
@@ -322,6 +322,67 @@ Registrados no Design Context em 01/12/2026 (CHANGELOG 1.1.0–1.3.0):
 
 ## QA de Design
 
-**Status:** aguardando implementação
-**QA obrigatório:** sim — o PR aguarda `/cortex:design` → [7] QA antes do merge (só tema escuro)
-**Rodadas:** 0
+**Status:** aprovado
+**Aprovado em:** 2026-12-01 (rodada 2)
+**Responsável:** Davilson de Castro (Tech Lead, responsável pelo design)
+**Rodadas realizadas:** 2
+**QA obrigatório:** sim (só tema escuro)
+
+### Resultado do QA de Design — rodada 1
+
+**Data:** 2026-12-01
+**Preview revisado:** sem preview hospedado. App local (`next dev` + Mongo em memória, seed fictício), capturas Playwright 1440×900 de 31 telas e estados, perfis Diretoria geral e Gestor. Microcopy conferida contra o código (80 textos, todos presentes).
+**Contexto:** o PR #2 foi mergeado antes do QA; as correções vão em branch nova.
+
+**Telas aprovadas:** T0 Shell · T2 Prestadores · T4 Cargos · T6 Clientes (com observação 5) · T7 BUs e metas (com observações 3 e 4) · D1 Criar ano · D2 Histórico
+**Telas com pendências:** T1 Tabela de referência ✗ (1) · T3 Prestador ✗ (1) · T5 Itens de custo ✗ (1)
+
+**Conformes:**
+- estados vazios (ano, sem plano, filtro, sem preço);
+- AlertDialogs de salvar com impacto e de descartar;
+- validação inline;
+- **Gestor sem nenhum valor de contrato** em T1, T2 e T3;
+- um único `default` por tela;
+- Ativos protegidos (ícones, paleta, motion sem animar números).
+
+| # | Tela | Problema | Severidade | Como corrigir |
+|---|---|---|---|---|
+| 1 | T1 · Grade anual e T5, em leitura | A página inteira rola na horizontal (2019px numa janela de 1440px). Os `span.sr-only` das células (", em reais", ", valor diferente do mês anterior") são `position:absolute`, e como a célula não é posicionada eles escapam do contêiner de overflow da MonthlyGrid. Em T7 o card corta o excesso. | Crítico | `relative` na célula (`td`) da MonthlyGrid em leitura (ou no contêiner de scroll); teste E2E com `scrollWidth === innerWidth` em T1 e T5 |
+| 2 | T3 · KpiCards | Valores grandes quebram linha: "R$" fica numa linha e o número na outra (Custo mensal, Custo anual e Contrato no ano). | Relevante | `whitespace-nowrap` no valor do KpiCard; se não couber em 1280px, reduzir o tamanho de `text-kpi` nesse card |
+| 3 | T5 e T7 · GridActionBar | Ao entrar em edição já aparece o Badge "0 células alteradas". | Observação | Mostrar o contador só com 1+ alteração |
+| 4 | T7 · edição de metas | "Nova BU" continua visível no modo edição; a spec manda esconder as ações do cabeçalho. | Observação | Ocultar "Nova BU" enquanto `editing` |
+| 5 | T6 · Sheet de cliente | Com CNPJ inválido, o texto digitado fica vermelho; o erro deve aparecer só na borda e na mensagem. | Observação | Remover a cor de erro do texto do input do CNPJ |
+| 6 | T0 · cabeçalho | O título desloca 2px entre abas com e sem o Select "Ano fiscal". | Observação | Altura mínima fixa na linha do cabeçalho |
+
+**Divergências aceitas nesta rodada:** foram registradas acima nas tabelas de Interações e Microcopy.
+- Cargo · Nível num único Combobox.
+- Histórico de T3 mostra só o contrato.
+- Toast "Grade salva." em T5.
+- Callout de cópia na página do ano criado.
+- Validação `onTouched` e prévia sem debounce (Design Context 1.5.0).
+- Campo BU só com 2+ BUs.
+- Os itens já formalizados no Design Context 1.5.0: data nativa, scroll nativo e colunas de 128px na MonthlyGrid, limitação do voltar do navegador.
+
+**Não verificado nesta rodada:**
+- axe (`@axe-core/playwright` não instalado);
+- tablet e mobile: N/A, o produto é desktop com mínimo de 1280px;
+- navegação por teclado: coberta pelos E2E, sem revisão visual.
+
+**Status geral:** Reprovado · pendências críticas: 1 · relevantes: 1 · observações: 4
+
+### Resultado do QA de Design — rodada 2
+
+**Data:** 2026-12-01
+**Branch revisada:** `fix/epic-002-qa-rodada-1`
+**Como:** mesmo setup local da rodada 1, com capturas em 1440×900 e 1280×800 e medições no navegador.
+
+| # | Pendência da rodada 1 | Resultado |
+|---|---|---|
+| 1 | Página rolando na horizontal (T1, T5) | ✓ Os contêineres de scroll estão posicionados. A largura da página é igual à da janela, inclusive com a grade rolada até dezembro. Coberto por E2E. |
+| 2 | Valores dos KpiCards quebrando linha (T3) | ✓ O valor fica numa linha só. A fonte reduz apenas quando o valor não cabe, com máximo de 32px. Coberto por E2E. |
+| 3 | "0 células alteradas" | ✓ O contador só aparece com 1 ou mais alterações. |
+| 4 | "Nova BU" visível em edição (T7) | ✓ O botão some com as metas em edição. |
+| 5 | Texto do CNPJ vermelho | ✓ O texto do Input fica em `--foreground`; o erro aparece na borda e na mensagem. |
+| 6 | Título deslocando entre abas | ✓ Altura fixa no cabeçalho; o título fica em y=56 com e sem o Select de ano. |
+
+**Status geral:** Aprovado · nenhuma pendência aberta. O axe segue não verificado (o pacote não está instalado).
