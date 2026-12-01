@@ -40,24 +40,28 @@ Tokens implementados como **CSS variables** no `globals.css` (convenção do sha
 | Token | Escuro | Claro | Uso |
 |---|---|---|---|
 | `--primary` | `#F97316` | `#EA580C` | CTA principal ("Nova proposta", "Enviar para aprovação"), barras de progresso, aba ativa, item ativo da nav (bolinha) |
-| `--primary-foreground` | `#0A0A0A` ou `#FFFFFF` (validar contraste) | `#FFFFFF` | Texto sobre laranja |
+| `--primary-foreground` | `#0A0A0A` (≈ 7,1:1; branco ≈ 2,8:1 reprova) | `#FFFFFF` [PENDENTE de validação no tema claro] | Texto sobre laranja e sobre verde (`approve`) |
 | `--primary-soft` | `#FDBA8C` | `#FED7AA` | Série secundária (ex.: "Contratado a faturar") |
-| `--approve` | `#16A34A` | `#15803D` | **Só** "Aprovar proposta", "Confirmar proposta ganha", "Confirmar" (ação crítica) |
-| `--destructive` | `#DC2626` | `#B91C1C` | Reprovar, revogar, erros |
+| `--approve` | `#16A34A` | `#15803D` | **Só** "Aprovar proposta", "Confirmar proposta ganha", "Confirmar" (ação crítica). Texto `--primary-foreground` (`#0A0A0A`, ≈ 6,0:1; branco ≈ 3,3:1 reprova) |
+| `--destructive` | `#DC2626` | `#B91C1C` | Borda e fundo de ações destrutivas e de célula inválida. **Não usar como cor de texto** no escuro (≈ 4,1:1): texto de erro e do `destructive-outline` = `--status-crit-foreground` |
 
 ### Status (semáforo e badges)
 
 Badge = fundo escurecido + borda + texto claro da mesma família.
 
-| Token | Fundo (escuro) | Texto (escuro) | Uso |
-|---|---|---|---|
-| `--status-ok` | `#052E16` | `#4ADE80` | "No alvo", "Disponível", "Recebida", margem ≥ meta |
-| `--status-warn` | `#422006` | `#FACC15` | "Atenção", margem pouco abaixo da meta, "A faturar", 1–30 dias |
-| `--status-crit` | `#450A0A` | `#F87171` | "Crítico", "Em atraso", conflito, sobrealocação, 31+ dias |
-| `--status-info` | `#172554` | `#93C5FD` | "Em andamento", "Em aprovação", "Contratar", callouts informativos |
-| `--status-neutral` | `#262626` | `#D4D4D8` | "Rascunho", "Prevista", "Aguardando início", modelo de contrato |
+| Token | Fundo (escuro) | Texto (escuro) `-foreground` | Borda (escuro) `-border` | Uso |
+|---|---|---|---|---|
+| `--status-ok` | `#052E16` | `#4ADE80` | `#166534` | "No alvo", "Disponível", "Recebida", margem ≥ meta |
+| `--status-warn` | `#422006` | `#FACC15` | `#A16207` | "Atenção", margem pouco abaixo da meta, "A faturar", 1–30 dias |
+| `--status-crit` | `#450A0A` | `#F87171` | `#7F1D1D` | "Crítico", "Em atraso", conflito, sobrealocação, 31+ dias |
+| `--status-info` | `#172554` | `#93C5FD` | `#1E3A8A` | "Em andamento", "Em aprovação", "Contratar", callouts informativos |
+| `--status-neutral` | `#262626` | `#D4D4D8` | `#404040` | "Rascunho", "Prevista", "Aguardando início", modelo de contrato |
 
-Callouts (faixa de alerta acima do conteúdo) usam o mesmo par com borda em tom médio (ex.: warn `#A16207`, crit `#7F1D1D`, info `#1E3A8A`, ok `#166534`).
+Badges e callouts (faixa de alerta acima do conteúdo) usam fundo + texto + borda `--status-*-border` da mesma família. A borda é decorativa (o texto carrega o significado).
+
+### Marcador de mudança em grade (1.3.0)
+
+`--muted-foreground` como barra de 2px à esquerda da célula de MonthlyGrid em leitura, indicando "valor diferente do mês anterior". **Não é status.** Legenda visível obrigatória ("▌ valor diferente do mês anterior", glifo `aria-hidden`) e texto oculto na célula. Não usar `--primary-soft` (compete com CTA e aba ativa).
 
 ### Gráficos e séries
 

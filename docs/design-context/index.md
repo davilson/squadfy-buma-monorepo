@@ -1,7 +1,8 @@
 # Design Context · BU Manager
 
 **Gerado em:** 2026-11-30
-**Responsável:** [PENDENTE: designer responsável]
+**Responsável:** Davilson de Castro (Tech Lead, responsável pelo design desde 01/12/2026)
+**Última atualização:** 2026-12-01 (v1.4.0)
 **Atualizado via:** /cortex:design-update
 
 > Fonte de verdade de design do projeto. Alterações requerem aprovação do designer responsável.
@@ -57,7 +58,7 @@
 | Ícones | Lucide outline, `currentColor`, nunca como único indicador de status |
 | Ilustrações | Não usa; vazios = texto + CTA |
 | Motion | 100–200ms, ease-out; `prefers-reduced-motion` respeitado; números não animam |
-| Paleta | `--primary` laranja (#F97316 aprox.); neutros quase pretos; status ok/warn/crit/info com fundo escurecido + texto claro |
+| Paleta | `--primary` laranja (#F97316 aprox.) com texto `#0A0A0A`; neutros quase pretos; status ok/warn/crit/info/neutral com fundo escurecido + texto claro + borda `-border` |
 | Botões | primary (laranja), approve (verde, só aprovar/confirmar ganho), outline, ghost, destructive-outline (reprovar/revogar) |
 | Tipografia | Mono CAIXA ALTA só em títulos de tela e números de destaque; nunca em texto corrido |
 

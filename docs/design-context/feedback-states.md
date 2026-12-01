@@ -22,10 +22,11 @@
 
 ## Erro
 
-- **Validação de campo:** inline, abaixo do campo, texto `--status-crit`, associado por `aria-describedby`.
+- **Validação de campo:** inline, abaixo do campo, texto `--status-crit-foreground` (≈ 7,2:1 sobre `--background`), associado por `aria-describedby`. Borda do campo inválido: `--destructive`.
 - **Erro de ação:** toast error persistente (até fechar) com **o que aconteceu + o que fazer**.
 - **Erro bloqueante** (falha ao carregar tela): card no lugar do conteúdo com mensagem e "Tentar novamente".
-- **Permissão:** nunca erro genérico; mensagem explicando o perfil e, se houver, o dado agregado alternativo.
+- **Permissão (dado dentro de tela permitida):** nunca erro genérico; mensagem explicando o perfil e, se houver, o dado agregado alternativo.
+- **Permissão (rota ou recurso inteiro) — exceção 1.4.0:** responder **404** (página não encontrada padrão), sem mensagem de perfil, para não revelar que o recurso existe (ex.: tela de Usuários para quem não gerencia acesso; prestador de outra BU). A checagem ocorre no `layout.tsx` do segmento, antes do streaming.
 - **Conflito de versão:** "Esta proposta foi alterada por Ana S. às 10:14. Recarregue para ver a versão atual."
 
 ## Alertas de negócio (callout inline)
@@ -60,5 +61,5 @@ Ferramenta interna desktop: sem modo offline. Ao perder a conexão, banner no to
 ## Validação de formulários
 
 - **Quando:** on blur por campo + on submit; campos numéricos recalculam o resumo financeiro on change (debounce de 300ms).
-- **Posição:** abaixo do campo, `--status-crit`.
+- **Posição:** abaixo do campo, texto `--status-crit-foreground`.
 - **Ícone de erro:** não (texto basta).

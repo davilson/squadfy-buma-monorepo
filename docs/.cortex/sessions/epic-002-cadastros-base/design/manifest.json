@@ -1,0 +1,52 @@
+{
+  "session": "epic-002-cadastros-base",
+  "design": {
+    "track": "standard",
+    "explore": {
+      "status": "skipped",
+      "mode": null,
+      "completedAt": null
+    },
+    "research": {
+      "status": "skipped",
+      "completedAt": null
+    },
+    "architect": {
+      "status": "skipped",
+      "completedAt": null
+    },
+    "ideate": {
+      "status": "done",
+      "completedAt": "2026-12-01T08:52:48-03:00"
+    },
+    "ui": {
+      "status": "done",
+      "completedAt": "2026-12-01T09:13:32-03:00"
+    },
+    "validate": {
+      "status": "skipped",
+      "completedAt": null
+    },
+    "handoff": {
+      "status": "done",
+      "completedAt": "2026-12-01T09:23:24-03:00",
+      "gateD": "aprovado",
+      "figmaAvailable": false,
+      "qaRequired": true,
+      "pmApproved": true,
+      "pmApprovedAt": "2026-12-01T09:23:24-03:00",
+      "devNotified": false,
+      "devNotifiedAt": null
+    },
+    "qa": {
+      "status": "pending",
+      "completedAt": null,
+      "result": "pendente",
+      "rounds": 0
+    },
+    "iterate": {
+      "status": "pending",
+      "completedAt": null
+    }
+  }
+}

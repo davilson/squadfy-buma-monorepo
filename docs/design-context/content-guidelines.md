@@ -34,6 +34,8 @@
 | Preço de referência (tabela) | "preço da tabela" como preço da proposta |
 | Faturado (NF emitida) / Recebido (dinheiro entrou) | "faturamento" para recebimento |
 | Pessoa | "funcionário", "recurso" |
+| Prestador (pessoa contratada como PJ; usado em Cadastros. Em alocação e propostas, "Pessoa") | "fornecedor" para pessoa, "terceiro" |
+| Valores de contrato (em Cadastros) / salários individuais (demais telas, mensagens de permissão) | "remuneração", "pagamento" |
 | Proposta ganha / perdida | "fechada", "convertida" |
 | Parcela | "boleto", "fatura" |
 | Realizado | "timesheet", "apontamento" |
@@ -57,6 +59,8 @@
 | Data | `19/11/2026`; curta `19/11`; competência `outubro/2026` ou `out/26` em grade |
 | Período | `jul/26 a fev/27` |
 | Relativo | "há 4 min", "Editado hoje", "Vence em 3 dias" |
+
+**Exceção (1.2.0) · Grade mensal:** células numéricas da MonthlyGrid dispensam "R$" por célula (`8.400,00`) desde que a legenda "Valores em R$" (ou "Valores em R$ por pessoa e mês") esteja sempre visível junto da grade e cada célula tenha `aria-label` com a unidade ("em reais").
 
 ---
 
