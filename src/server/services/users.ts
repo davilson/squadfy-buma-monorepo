@@ -2,7 +2,13 @@ import 'server-only'
 import { z } from 'zod'
 import { assertEmailInDomain } from '@/domain/access/email'
 import { assertKeepsAGeneralDirector, assertNotSelf } from '@/domain/access/invariants'
-import { createInvite, deactivate, reactivate, updateAccess, type UserProfile } from '@/domain/access/profile'
+import {
+  createInvite,
+  deactivate,
+  reactivate,
+  updateAccess,
+  type UserProfile,
+} from '@/domain/access/profile'
 import { ASSIGNABLE_ROLES, type Role } from '@/domain/access/roles'
 import { DomainError } from '@/domain/shared/errors'
 import { asBusinessUnitId, type BusinessUnitId } from '@/domain/shared/ids'
@@ -37,7 +43,10 @@ export type UpdateUserAccessInput = z.input<typeof UpdateUserAccessInput>
 export const UserVersionInput = z.object({ id: objectId, version: z.number().int().min(0) })
 export type UserVersionInput = z.input<typeof UserVersionInput>
 
-async function assertBusinessUnitsExist(ids: readonly string[], session: DbSession): Promise<BusinessUnitId[]> {
+async function assertBusinessUnitsExist(
+  ids: readonly string[],
+  session: DbSession,
+): Promise<BusinessUnitId[]> {
   const unique = [...new Set(ids)]
   const found = await businessUnitsRepo.listByIds(unique, { session })
   if (found.length !== unique.length) throw new DomainError('unknown_business_unit', 'unknown BU')
@@ -45,14 +54,26 @@ async function assertBusinessUnitsExist(ids: readonly string[], session: DbSessi
 }
 
 /** Snapshot auditável (sem campos internos). */
-const snapshot = (p: UserProfile) => ({ email: p.email, role: p.role, buIds: p.buIds, status: p.status })
+const snapshot = (p: UserProfile) => ({
+  email: p.email,
+  role: p.role,
+  buIds: p.buIds,
+  status: p.status,
+})
 
 /**
  * Invariante "sempre há uma Diretoria geral ativa", à prova de concorrência: quando a mudança
  * pode remover uma Diretoria geral, trava o guarda antes de contar (ver access-locks).
  */
-async function assertKeepsGeneralDirector(target: UserProfile, nextRole: Role | null, session: DbSession): Promise<void> {
-  const removesGd = target.role === 'general_director' && target.status === 'active' && nextRole !== 'general_director'
+async function assertKeepsGeneralDirector(
+  target: UserProfile,
+  nextRole: Role | null,
+  session: DbSession,
+): Promise<void> {
+  const removesGd =
+    target.role === 'general_director' &&
+    target.status === 'active' &&
+    nextRole !== 'general_director'
   if (!removesGd) return
   await accessLocksRepo.touch('general_directors', { session })
   assertKeepsAGeneralDirector({
@@ -62,7 +83,11 @@ async function assertKeepsGeneralDirector(target: UserProfile, nextRole: Role | 
   })
 }
 
-async function loadForUpdate(id: string, version: number, session: DbSession): Promise<UserProfile> {
+async function loadForUpdate(
+  id: string,
+  version: number,
+  session: DbSession,
+): Promise<UserProfile> {
   const current = await userProfilesRepo.findById(id, { session })
   if (!current) throw new DomainError('not_found', 'profile not found')
   if (current.version !== version) throw new DomainError('conflict', 'stale version')
@@ -72,7 +97,10 @@ async function loadForUpdate(id: string, version: number, session: DbSession): P
 export const usersService = {
   async list(actor: Actor): Promise<UserProfileDTO[]> {
     assertCan(actor, 'users.manage')
-    const [profiles, bus] = await Promise.all([userProfilesRepo.list(), businessUnitsRepo.listActive()])
+    const [profiles, bus] = await Promise.all([
+      userProfilesRepo.list(),
+      businessUnitsRepo.listActive(),
+    ])
     const names = new Map(bus.map((b) => [b.id as string, b.name]))
     return profiles.map((p) => toUserProfileDTO(actor, p, names))
   },
@@ -86,7 +114,13 @@ export const usersService = {
       if (await userProfilesRepo.findByEmail(email, { session })) {
         throw new DomainError('already_invited', 'email already has a profile')
       }
-      const invite = createInvite({ email, role: input.role, buIds, invitedBy: actor.profileId, now: new Date() })
+      const invite = createInvite({
+        email,
+        role: input.role,
+        buIds,
+        invitedBy: actor.profileId,
+        now: new Date(),
+      })
       const created = await userProfilesRepo.insert(invite, { session })
       await record(
         actor,
@@ -100,7 +134,12 @@ export const usersService = {
         },
         { session },
       )
-      const names = new Map((await businessUnitsRepo.listByIds(created.buIds, { session })).map((b) => [b.id as string, b.name]))
+      const names = new Map(
+        (await businessUnitsRepo.listByIds(created.buIds, { session })).map((b) => [
+          b.id as string,
+          b.name,
+        ]),
+      )
       return toUserProfileDTO(actor, created, names)
     })
   },
@@ -113,7 +152,9 @@ export const usersService = {
       const buIds = await assertBusinessUnitsExist(input.buIds, session)
       const changes = updateAccess(current, { role: input.role, buIds })
       await assertKeepsGeneralDirector(current, input.role, session)
-      const updated = await userProfilesRepo.update(current.id, current.version, changes, { session })
+      const updated = await userProfilesRepo.update(current.id, current.version, changes, {
+        session,
+      })
       await record(
         actor,
         {
@@ -136,9 +177,14 @@ export const usersService = {
       const current = await loadForUpdate(input.id, input.version, session)
       assertNotSelf(actor.profileId, current.id)
       await assertKeepsGeneralDirector(current, null, session)
-      const updated = await userProfilesRepo.update(current.id, current.version, deactivate(current, { now: new Date() }), {
-        session,
-      })
+      const updated = await userProfilesRepo.update(
+        current.id,
+        current.version,
+        deactivate(current, { now: new Date() }),
+        {
+          session,
+        },
+      )
       const revoked = current.authUserId ? await revokeSessions(current.authUserId, { session }) : 0
       await record(
         actor,
@@ -160,7 +206,12 @@ export const usersService = {
     const input = UserVersionInput.parse(raw)
     await withTransaction(async (session) => {
       const current = await loadForUpdate(input.id, input.version, session)
-      const updated = await userProfilesRepo.update(current.id, current.version, reactivate(current), { session })
+      const updated = await userProfilesRepo.update(
+        current.id,
+        current.version,
+        reactivate(current),
+        { session },
+      )
       await record(
         actor,
         {

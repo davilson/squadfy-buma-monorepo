@@ -20,6 +20,7 @@ Sempre que a Fase 6 (HANDOFF) de uma feature criar um componente que não existe
 ### PageHeader
 **Telas:** todas · **Descrição:** contexto (caption: "BU Heineken · atualizado em 19/11/2026") + título mono CAIXA ALTA + ações à direita (tabs de período, Exportar, CTA laranja).
 **Regras:** no máximo um CTA laranja; o contexto sempre informa BU e data de referência.
+**Exceções (1.2.0):** abas de catálogo global (ex.: Cadastros · Tabela de referência, Cargos, Itens de custo, Clientes) não citam BU; telas de cadastro por ano fiscal não citam data de referência, porque o Select "Ano fiscal" é o contexto temporal.
 
 ### BuSelector
 **Telas:** sidebar · **Descrição:** overline "UNIDADE DE NEGÓCIO" + select com a BU ativa. Na visão consolidada mostra "Todas as BUs".
@@ -34,6 +35,7 @@ Sempre que a Fase 6 (HANDOFF) de uma feature criar um componente que não existe
 ### StatusBadge
 **Descrição:** pill com fundo escurecido + texto do status. Variantes `ok`, `warn`, `crit`, `info`, `neutral`.
 **Rótulos padrão:** No alvo · Atenção · Crítico · Em andamento · Em aprovação · Rascunho · Prevista · A faturar · Recebida · Em atraso · Disponível · Contratar · Conflito: 150% em jan.
+**Rótulos de cadastro (1.1.0):** Ativo (`ok`) · Em contratação (`info`) · Desligado (`neutral`) · Arquivado (`neutral`).
 **Regras:** **sempre com texto**; nunca só cor ou bolinha.
 
 ### MarginBadge
@@ -100,6 +102,47 @@ Quando · Quem · Origem (badge "Tela" neutral / "Agente · Claude" info) · Aç
 
 ### PermissionMatrix
 Permissão × perfil com valores "Sim" (ok), "Da própria BU"/"Atribuídas" (warn) e "—".
+
+### MonthlyGrid
+
+**Feature de origem:** epic-002-cadastros-base
+**Criado em:** 2026-12-01
+**Responsável:** Davilson de Castro (Tech Lead, responsável pelo design)
+**Figma:** N/A
+
+**Descrição:** grade de 12 meses de um ano fiscal (jan–dez) com coluna de total, em modo leitura ou edição. Usada em contrato do prestador, preço de item, tabela de referência e metas.
+**Anatomia:** Card · link "Ir para ações da grade" (visível no foco) · ScrollArea horizontal focável (`aria-label` "Grade de <ano>, role horizontalmente") · `<table>` semântica · 1ª coluna fixa (200px, `text-body-strong`) · 12 colunas de mês (mín. 88px, cabeçalho `jan/27`, `tabular-nums`, à direita) · coluna de total fixa à direita ("Total <ano>" ou "Média") · linha de total opcional · legenda "Valores em R$" e "▌ valor diferente do mês anterior" sempre visíveis.
+**Variantes:** célula `number` (Input numérico; formato `8.400,00`) · célula `checkbox` (vínculo item × mês; 1ª coluna com checkbox tri-state "todo o ano"; menu por mês "Copiar de <mês anterior>" / "Desmarcar todos").
+**Estados:** Default · Hover (linha em `--muted`) · Focus (anel `--ring` 2px, offset 2px; 4px de espaço interno; `scroll-padding` para colunas fixas e GridActionBar) · Disabled (célula `--muted`, texto `--muted-foreground`, motivo em Tooltip e texto oculto) · Loading (Skeleton de 6 linhas com as mesmas colunas) · Empty (título + frase + CTA, definido por tela) · Edição: célula alterada (`--status-info` + texto oculto "alterado nesta edição") e inválida (borda `--destructive`, `aria-invalid`, mensagem própria por `aria-describedby`).
+**Tokens aplicados:** `--card`, `--border`, `--muted`, `--input`, `--foreground`, `--muted-foreground`, `--ring`, `--status-info`, `--destructive`; marcador de mudança `--muted-foreground` (ver design-system.md).
+**Regras de uso:**
+- Teclado: Tab entra na grade uma vez (roving tabindex); setas movem; Home/End início/fim da linha; Enter edita/confirma; Esc desfaz a digitação da célula.
+- Atalho "Preencher até dezembro": Button `icon-sm` (ArrowRightToLine, `tabIndex=-1`) + Ctrl+Shift+→ (`aria-keyshortcuts`).
+- Colar do Google Sheets preenche a partir da célula ativa; excedente além de dezembro é ignorado com aviso.
+- Número nunca com reticências: a coluna cresce. Texto longo na 1ª coluna trunca com Tooltip.
+- Sempre há overflow na largura mínima (1280px): fade de 24px (`transparent` → `--card`) e scrollbar visíveis.
+- Salvamento explícito pela GridActionBar; sem autosave. Células com `aria-label` incluindo a unidade ("Contrato, março de 2027, em reais").
+
+**Consideração para DS da Squadfy:** [ ] Sim / [x] Exclusivo deste projeto
+
+### GridActionBar
+
+**Feature de origem:** epic-002-cadastros-base
+**Criado em:** 2026-12-01
+**Responsável:** Davilson de Castro (Tech Lead, responsável pelo design)
+**Figma:** N/A
+
+**Descrição:** barra de ações do modo edição de uma MonthlyGrid.
+**Anatomia:** sticky no rodapé da área de conteúdo · `--card` com borda superior `--border` · padding 16/24 · esquerda: Badge `info` "N células alteradas" e lista de erros como links que levam o foco à célula · direita: Button `outline` "Descartar alterações" + Button `default` "Salvar".
+**Variantes:** única.
+**Estados:** Default · Disabled ("Salvar" sem alterações, com inválidos ou offline — Tooltip com o motivo) · Loading (Spinner + "Salvando…") · entrada com fade 150ms ease-out (desligado com `prefers-reduced-motion`).
+**Tokens aplicados:** `--card`, `--border`, `--status-info`, `--status-crit-foreground` (texto de erro), `--primary`.
+**Regras de uso:**
+- Enquanto a barra está visível, "Salvar" é o único botão `default` da tela; as ações de cabeçalho somem.
+- "Descartar alterações" e sair da tela com alterações abrem o mesmo AlertDialog.
+- Grade financeira crítica (tabela de referência, contrato) confirma o salvamento com AlertDialog de impacto.
+
+**Consideração para DS da Squadfy:** [ ] Sim / [x] Exclusivo deste projeto
 
 ---
 

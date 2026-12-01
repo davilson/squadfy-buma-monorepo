@@ -14,24 +14,22 @@ Alimentar todos os cálculos de custo, preço e margem. Custo e preço de refer�
 - Limites do semáforo por indicador e por BU.
 - *Prioridade:* metas 2027 da BU Heineken precisam estar no sistema antes de jan/2027.
 
-**Pessoas**
-- Cargo, salário, reajuste, benefícios e ferramentas; cada mudança gera nova vigência.
-- Custo mensal calculado pela regra da planilha:
-  `((salário × (1 + reajuste) + benefícios + ferramentas) × 12 + salário × (1 + reajuste)) ÷ 12`
-  Exemplo: R$ 8.000 + 5% = 8.400 → (8.400 + 500 + 2.000) × 12 + 8.400 = 139.200/ano = **R$ 11.600/mês**.
-- Custo/hora = custo mensal ÷ horas úteis do mês (D8 em aberto: 160 h fixo ou calendário).
+**Prestadores** (atualizado em 01/12/2026 — todos PJ)
+- Cargo + nível e BU; plano anual por **ano fiscal**: valor de contrato em 12 meses + itens de custo vinculados mês a mês. A 13ª nota é paga em dezembro, igual ao contrato de dezembro.
+- Custo mensal **diluído** = (contrato no ano + 13ª nota + itens no ano) ÷ 12. Exemplo: R$ 8.400 × 12 + R$ 8.400 + R$ 2.500 × 12 = 139.200/ano = **R$ 11.600/mês** (R$ 72,50/h).
+- Custo/hora = custo mensal ÷ 160 h (D8).
 - Status: ativo, desligado, em contratação (vaga prevista para propostas).
 - Histórico de custo e de alocações.
 - Mudança de custo avisa e recalcula propostas em **rascunho**; propostas enviadas para aprovação mantêm o custo congelado.
 
 **Cargos e tabela de preço de referência**
-- Cargos com nível (Júnior, Pleno, Sênior).
-- Preço de referência por cargo (R$/mês e R$/hora = mês ÷ 160 h), versionado (v2026.2 vigente desde 01/07/2026; rascunho v2027.1 com reajuste de 6%).
+- Cargos com nível (Júnior, Pleno, Sênior), catálogo global.
+- Preço de referência por cargo e nível em **12 meses por ano fiscal** (R$/hora = mês ÷ 160 h). Cada salvamento é uma revisão da tabela inteira; o ano novo nasce de uma cópia com reajuste % opcional (D7).
 - Margem implícita (preço de referência vs. custo médio do cargo), com destaque abaixo de 35%.
 - **Papel:** referência e sanidade. **Não é a base do preço da proposta** (decisão de 30/11/2026).
 
-**Ferramentas e licenças**
-- Custo mensal, fornecedor, responsável; vínculo a propostas e projetos.
+**Itens de custo (ferramentas e benefícios)**
+- Catálogo global único com tipo (ferramenta ou benefício), fornecedor e observação; preço **por pessoa** em 12 meses por ano fiscal (D2).
 
 **Clientes**
 - Dados fiscais (CNPJ), contatos; histórico de propostas, projetos e recebimentos. A BU Heineken tem 1 cliente.
@@ -43,7 +41,7 @@ Alimentar todos os cálculos de custo, preço e margem. Custo e preço de refer�
 - Editar tabela de preço e metas: só a Diretoria geral.
 
 ## Decisões em aberto
-D2 (benefícios/ferramentas/reajuste fixos ou por pessoa), D3 (regra para PJ), D7 (reajuste da tabela), D8 (horas úteis).
+Nenhuma — D2, D3, D7 e D8 resolvidas em 01/12/2026 (ver PRODUCT_STRATEGY). Criptografia do valor de contrato: ADR-011 pendente.
 
 ## Sucesso
 100% das pessoas da BU com custo vigente; custo do sistema = custo da planilha para todas as pessoas.

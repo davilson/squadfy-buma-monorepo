@@ -182,3 +182,24 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* DS: valor principal de KPI (JetBrains Mono 32/40 700) — design-system.md */
+@utility text-kpi {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grades (MonthlyGrid): scrollbar sempre visível e no tom do tema (ux-audit P1-3; DS: tabela larga com scroll controlado). */
+.registry-scroll {
+  scrollbar-color: var(--border) transparent;
+}
+.registry-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+.registry-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}

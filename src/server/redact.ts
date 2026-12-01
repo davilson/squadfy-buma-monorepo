@@ -1,7 +1,8 @@
 import 'server-only'
 
 /** Chaves cujo valor nunca sai do servidor: nem em audit_events nem em log (regra crítica 4). */
-const SENSITIVE_KEY = /salary|benefit|costterm|encargo|authorization|cookie|token|secret|password/i
+const SENSITIVE_KEY =
+  /salary|contract|benefit|costterm|encargo|authorization|cookie|token|secret|password/i
 
 export const REDACTED = '[redacted]'
 
@@ -15,7 +16,10 @@ export function redact(value: unknown, depth = 0): unknown {
   if (value === null || value === undefined) return value ?? null
   if (value instanceof Date) return value.toISOString()
   if (value instanceof Error) {
-    const own = redact(Object.fromEntries(Object.entries(value)), depth + 1) as Record<string, unknown>
+    const own = redact(Object.fromEntries(Object.entries(value)), depth + 1) as Record<
+      string,
+      unknown
+    >
     return { name: value.name, message: value.message, stack: value.stack, ...own }
   }
   if (Array.isArray(value)) return value.map((v) => redact(v, depth + 1))

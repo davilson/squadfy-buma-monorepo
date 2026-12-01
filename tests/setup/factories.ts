@@ -85,3 +85,69 @@ export function fakeActor(role: Role, buIds: string[] = []): Actor {
     requestId: 'req-test-0001',
   }
 }
+
+/** Prestador direto no banco (sem plano). `positionId` fictício quando não informado. */
+export async function providerDoc(
+  input: { buId: string; status?: 'active' | 'hiring' | 'offboarded'; positionId?: string; name?: string } = { buId: '' },
+): Promise<string> {
+  const conn = await getConnection()
+  const { providerModel } = await import('@/server/db/models/provider')
+  seq += 1
+  const doc = await providerModel(conn).create({
+    name: input.name ?? `Prestador ${seq}`,
+    buId: input.buId,
+    positionId: input.positionId ?? '0000000000000000000000ff',
+    status: input.status ?? 'active',
+  })
+  return doc._id.toHexString()
+}
+
+/** Payload válido de metas (R$ 750 mil/mês, margem 35%). */
+export function goalInput(buId: string, fiscalYear: number, expectedRevision = 0) {
+  return {
+    buId,
+    fiscalYear,
+    expectedRevision,
+    revenue: Array.from({ length: 12 }, () => 75_000_000),
+    marginTargetBp: 3500,
+    thresholds: {
+      margin: { ok: 3500, warn: 3000 },
+      occupancy: { ok: 8000, warn: 7000 },
+      revenue: { ok: 9000, warn: 7500 },
+      overdue: { ok: 5_000_000, warn: 20_000_000 },
+    },
+  }
+}
+
+/** Mundo de custo: cargo, itens com preço (R$ 2.000 ferramenta + R$ 500 benefício) e prestador com plano. */
+export async function costWorld(opts: { buId: string; actor: Actor; year?: number; contract?: number; status?: 'active' | 'hiring' | 'offboarded' }) {
+  const { positionsService } = await import('@/server/services/positions')
+  const { costItemsService } = await import('@/server/services/cost-items')
+  const { providersService } = await import('@/server/services/providers')
+  const year = opts.year ?? 2027
+  const twelve = (v: number) => Array.from({ length: 12 }, () => v)
+  const position = await positionsService.create(opts.actor, { name: `Eng. ${randomUUID().slice(0, 4)}`, level: 'mid' })
+  const tools = await costItemsService.create(opts.actor, { name: 'Ferramentas', type: 'tool' })
+  const perks = await costItemsService.create(opts.actor, { name: 'Caju', type: 'benefit' })
+  await costItemsService.savePrices(opts.actor, {
+    fiscalYear: year,
+    rows: [
+      { costItemId: tools, expectedRevision: 0, monthly: twelve(200_000) },
+      { costItemId: perks, expectedRevision: 0, monthly: twelve(50_000) },
+    ],
+  })
+  const providerId = await providersService.create(opts.actor, {
+    name: 'Ana Souza',
+    positionId: position.id,
+    buId: opts.buId,
+    status: opts.status ?? 'active',
+  })
+  await providersService.savePlan(opts.actor, {
+    providerId,
+    fiscalYear: year,
+    expectedRevision: 0,
+    contract: twelve(opts.contract ?? 840_000),
+    items: twelve(0).map(() => [tools, perks]),
+  })
+  return { position, tools, perks, providerId, year }
+}

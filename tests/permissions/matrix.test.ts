@@ -22,6 +22,9 @@ const EXPECTED: Record<Action, Record<Role, 'Sim' | 'Própria BU' | 'Atribuídas
   'mcp.connect':          { general_director: 'Próprio', bu_director: 'Próprio', manager: 'Próprio', viewer: 'Não' },
   'users.manage':         { general_director: 'Sim', bu_director: 'Não', manager: 'Não', viewer: 'Não' },
   'audit.view':           { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Não', viewer: 'Não' },
+  // Cadastros (épico 002, decisão 01/12/2026)
+  'registry.view':        { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Própria BU', viewer: 'Não' },
+  'registry.edit':        { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Não', viewer: 'Não' },
 }
 
 const MINE = '0000000000000000000000aa'
@@ -82,8 +85,8 @@ describe('matriz de permissões (perfil × ação)', () => {
   })
 
   it('navegação: só módulos permitidos (regra 15)', () => {
-    expect(navForActor(fakeActor('general_director')).map((n) => n.href)).toEqual(['/agentes/auditoria', '/usuarios'])
-    expect(navForActor(fakeActor('bu_director', [MINE])).map((n) => n.href)).toEqual(['/agentes/auditoria'])
+    expect(navForActor(fakeActor('general_director')).map((n) => n.href)).toEqual(['/cadastros', '/agentes/auditoria', '/usuarios'])
+    expect(navForActor(fakeActor('bu_director', [MINE])).map((n) => n.href)).toEqual(['/cadastros', '/agentes/auditoria'])
     expect(navForActor(fakeActor('viewer', [MINE]))).toEqual([])
   })
 })

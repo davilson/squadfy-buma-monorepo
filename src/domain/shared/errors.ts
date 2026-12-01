@@ -14,6 +14,14 @@ export const DOMAIN_ERROR_CODES = [
   'cannot_deactivate_self',
   'last_general_director',
   'role_not_assignable',
+  'year_exists',
+  'archive_blocked',
+  'item_not_priced',
+  'invalid_cnpj',
+  'duplicate_cnpj',
+  'duplicate_position',
+  'duplicate_slug',
+  'invalid_thresholds',
 ] as const
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number]

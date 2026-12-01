@@ -15,3 +15,15 @@ Princípio de produto: "número do passado nunca muda". Custo da pessoa, tabela 
 ## Consequências
 - ✅ Auditoria e reprodutibilidade; aprovação sobre números estáveis.
 - ⚠️ Documentos de versão maiores (snapshot) e consultas "vigente em data X" precisam de índice `(entityId, validFrom)`.
+
+## Emenda 01/12/2026 · Grades anuais versionadas por revisão (epic-002)
+
+Cadastros financeiros com granularidade mensal — **tabela de referência**, **preço de item de custo**, **plano anual do prestador** e **metas da BU** — usam **revisão por (entidade, ano fiscal)** em vez de `validFrom`/`validTo`:
+
+- Cada salvamento cria a revisão `n+1`, imutável; a anterior recebe `isCurrent: false` + `supersededAt` (único update permitido, garantido pelo plugin `year-plan`).
+- Índice parcial único `(entidade, ano)` com `isCurrent: true`: uma só revisão vigente. Revisão desatualizada no salvamento → `conflict` (com quem salvou e quando).
+- "Vigente em data X" = revisão vigente do ano de X, mês de X.
+- A tabela de referência tem uma revisão para a **tabela inteira** (todas as linhas); os demais, uma por entidade.
+- O ano N+1 nasce de uma cópia do ano N (com reajuste % opcional na tabela e nos itens); nunca sobrescreve um ano existente.
+
+O congelamento de propostas (snapshot no envio para aprovação) continua como acima.

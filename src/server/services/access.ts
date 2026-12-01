@@ -48,7 +48,11 @@ export async function activateOnFirstLogin(
       if (current.authUserId === input.authUserId) return // já ativo e vinculado: nada a fazer
       throw new DomainError('invalid_transition', 'active profile without link')
     }
-    const changes = activate(current, { authUserId: asAuthUserId(input.authUserId), name: input.name, now: new Date() })
+    const changes = activate(current, {
+      authUserId: asAuthUserId(input.authUserId),
+      name: input.name,
+      now: new Date(),
+    })
     const updated = await userProfilesRepo.update(current.id, current.version, changes, { session })
     const self: Actor = {
       userId: asAuthUserId(input.authUserId),
@@ -75,6 +79,9 @@ export async function activateOnFirstLogin(
   })
 }
 
-export async function revokeSessions(authUserId: string, opts: { session: DbSession }): Promise<number> {
+export async function revokeSessions(
+  authUserId: string,
+  opts: { session: DbSession },
+): Promise<number> {
   return authSessionsRepo.revokeAllForUser(authUserId, opts)
 }

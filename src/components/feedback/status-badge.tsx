@@ -11,7 +11,15 @@ const TONES: Record<StatusTone, string> = {
 }
 
 /** Status sempre com texto (cor nunca sozinha — ux-principles). */
-export function StatusBadge({ tone, children, className }: { tone: StatusTone; children: React.ReactNode; className?: string }) {
+export function StatusBadge({
+  tone,
+  children,
+  className,
+}: {
+  tone: StatusTone
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <span
       className={cn(

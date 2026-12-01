@@ -39,7 +39,10 @@ export function parseAuditSearchParams(raw: RawSearchParams): z.output<typeof Au
 
 export const auditService = {
   /** Diretoria geral vê tudo; Diretor da BU vê eventos das suas BUs e os próprios (regra 11). */
-  async list(actor: Actor, raw: AuditListInput): Promise<{ items: AuditEventDTO[]; nextCursor: string | null }> {
+  async list(
+    actor: Actor,
+    raw: AuditListInput,
+  ): Promise<{ items: AuditEventDTO[]; nextCursor: string | null }> {
     assertCan(actor, 'audit.view')
     const input = AuditListInput.parse(raw)
     const buIds = visibleBuIds(actor, 'audit.view')

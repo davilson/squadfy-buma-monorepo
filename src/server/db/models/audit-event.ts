@@ -49,5 +49,8 @@ schema.index({ actorId: 1, at: -1 })
 export type AuditEventDoc = InferSchemaType<typeof schema> & { _id: Types.ObjectId }
 
 export function auditEventModel(conn: Connection): Model<AuditEventDoc> {
-  return (conn.models.AuditEvent as Model<AuditEventDoc> | undefined) ?? conn.model<AuditEventDoc>('AuditEvent', schema)
+  return (
+    (conn.models.AuditEvent as Model<AuditEventDoc> | undefined) ??
+    conn.model<AuditEventDoc>('AuditEvent', schema)
+  )
 }

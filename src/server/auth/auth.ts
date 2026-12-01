@@ -58,7 +58,10 @@ export function buildAuthOptions(): BetterAuthOptions {
         create: {
           before: async (user) => {
             try {
-              await assertMayCreateAuthUser({ email: user.email, emailVerified: user.emailVerified })
+              await assertMayCreateAuthUser({
+                email: user.email,
+                emailVerified: user.emailVerified,
+              })
             } catch (error) {
               reject(error)
             }

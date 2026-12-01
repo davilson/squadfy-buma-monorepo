@@ -100,13 +100,13 @@ Prazo âncora: **início do ano fiscal 2027**. As propostas e metas de 2027 prec
 | # | Decisão | Origem |
 |---|---|---|
 | D1 | Layout da planilha de realizado: só horas por pessoa e projeto, ou também custos? | `product.md` |
-| D2 | Benefícios e ferramentas são valores fixos (R$ 500 / R$ 2.000) ou individuais por pessoa? E o reajuste (5%) é por pessoa ou por política? | Entrevista |
-| D3 | Pessoa PJ segue a mesma regra de custo (inclui o salário extra)? | Entrevista |
+| ~~D2~~ | **Resolvida 01/12/2026:** itens de custo (ferramenta/benefício) com preço por pessoa por mês e vínculo mensal por prestador; sem campo de reajuste (muda-se a grade). Ver [brainstorm](brainstorm/epic-002-cadastros-base-2026-12-01.md) | Entrevista |
+| ~~D3~~ | **Resolvida 01/12/2026:** todos são PJ; contrato mensal + 13ª nota em dezembro igual ao contrato de dezembro; custo mensal diluído (anual ÷ 12) | Entrevista |
 | D4 | Desconto incide sobre o valor sem imposto (antes do gross-up)? | Tela MyBar |
 | D5 | Alíquota de imposto é fixa (20%) ou por componente, cliente ou regime? Efeito da reforma tributária (CBS/IBS) a partir de 2027 | Tela MyBar + [Tendências](INDUSTRY_TRENDS.md) |
 | D6 | Markup padrão por componente ou livre por proposta? Há piso? | Entrevista |
-| D7 | Regra e periodicidade de reajuste da tabela de referência | `product.md` |
-| D8 | Horas úteis do mês: fixo (160 h) ou calendário com feriados? | `product.md` |
+| ~~D7~~ | **Resolvida 01/12/2026:** tabela de referência por ano fiscal, 12 meses por cargo e nível; o ano novo nasce de uma cópia com reajuste % opcional | `product.md` |
+| ~~D8~~ | **Resolvida 01/12/2026:** 160 h fixas | `product.md` |
 | D9 | Diretor de uma BU vê salário completo de pessoa compartilhada com outra BU? | `product.md` |
 | D10 | Banco de horas: faturamento antecipado ou por consumo? | `product.md` |
 | D11 | Modelo do deck no Google Slides: quais slides são gerados automaticamente | `product.md` |

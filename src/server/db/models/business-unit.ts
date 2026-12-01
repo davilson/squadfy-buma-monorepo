@@ -2,11 +2,12 @@ import 'server-only'
 import { Schema, type Connection, type InferSchemaType, type Model, type Types } from 'mongoose'
 import { basePlugin, noDeletePlugin } from '../plugins/base'
 
-/** Mínimo deste épico (só leitura + seed). O CRUD e as metas vêm no épico de cadastros. */
+/** BU. `slug` é imutável depois de criada (usado em links). Arquivar = `archivedAt`. */
 const schema = new Schema(
   {
-    name: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, lowercase: true, trim: true },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    slug: { type: String, required: true, lowercase: true, trim: true, maxlength: 60 },
+    directorProfileId: { type: Schema.Types.ObjectId, default: null },
   },
   { collection: 'business_units' },
 )
@@ -21,5 +22,8 @@ export type BusinessUnitDoc = InferSchemaType<typeof schema> & {
 }
 
 export function businessUnitModel(conn: Connection): Model<BusinessUnitDoc> {
-  return (conn.models.BusinessUnit as Model<BusinessUnitDoc> | undefined) ?? conn.model<BusinessUnitDoc>('BusinessUnit', schema)
+  return (
+    (conn.models.BusinessUnit as Model<BusinessUnitDoc> | undefined) ??
+    conn.model<BusinessUnitDoc>('BusinessUnit', schema)
+  )
 }

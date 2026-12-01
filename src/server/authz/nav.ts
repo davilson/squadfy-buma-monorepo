@@ -4,13 +4,14 @@ import type { Action } from './actions'
 import { can } from './can'
 
 export interface NavItem {
-  href: '/usuarios' | '/agentes/auditoria'
+  href: '/cadastros' | '/usuarios' | '/agentes/auditoria'
   label: string
   action: Action
 }
 
 /** Só módulos já implementados (regra 15 do épico). Os próximos épicos acrescentam itens aqui. */
 const NAV_ITEMS: readonly NavItem[] = [
+  { href: '/cadastros', label: 'Cadastros e metas', action: 'registry.view' },
   { href: '/agentes/auditoria', label: 'Agentes e auditoria', action: 'audit.view' },
   { href: '/usuarios', label: 'Usuários e acessos', action: 'users.manage' },
 ]

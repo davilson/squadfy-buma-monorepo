@@ -39,3 +39,14 @@ describe('log: salário e segredos nunca aparecem (regra crítica 4)', () => {
     expect(out).not.toContain('8888777')
   })
 })
+
+describe('log: valor de contrato do prestador nunca aparece (épico 002)', () => {
+  it('mascara `contract` em qualquer profundidade', () => {
+    const { logger, lines } = capture()
+    logger.info({ plan: { fiscalYear: 2027, contract: [840011, 840011], items: [['abc']] } }, 'plano')
+    const out = lines.join('')
+    expect(out).not.toContain('840011')
+    expect(out).toContain('2027')
+    expect(out).toContain('[redacted]')
+  })
+})

@@ -22,7 +22,10 @@ schema.plugin(basePlugin)
 schema.plugin(noDeletePlugin, { collection: 'user_profiles' })
 
 schema.index({ email: 1 }, { unique: true })
-schema.index({ authUserId: 1 }, { unique: true, partialFilterExpression: { authUserId: { $type: 'string' } } })
+schema.index(
+  { authUserId: 1 },
+  { unique: true, partialFilterExpression: { authUserId: { $type: 'string' } } },
+)
 schema.index({ status: 1 })
 schema.index({ role: 1, status: 1 })
 
@@ -33,5 +36,8 @@ export type UserProfileDoc = InferSchemaType<typeof schema> & {
 }
 
 export function userProfileModel(conn: Connection): Model<UserProfileDoc> {
-  return (conn.models.UserProfile as Model<UserProfileDoc> | undefined) ?? conn.model<UserProfileDoc>('UserProfile', schema)
+  return (
+    (conn.models.UserProfile as Model<UserProfileDoc> | undefined) ??
+    conn.model<UserProfileDoc>('UserProfile', schema)
+  )
 }

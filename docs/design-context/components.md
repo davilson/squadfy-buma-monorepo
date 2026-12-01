@@ -12,13 +12,13 @@
 
 | Componente | Status | Variantes / uso no BU Manager |
 |---|---|---|
-| Button | ativo | `default` (laranja, 1 por tela, CTA principal) · `approve` (verde, **custom**: aprovar e confirmar ganho) · `outline` (secundário: Exportar, Comparar versões) · `ghost` (ações de linha: Detalhes, Desfazer) · `destructive-outline` (Reprovar, Revogar) · `link` (Ver projetos, Abrir funil) · tamanhos `sm`/`md` |
+| Button | ativo | `default` (laranja, 1 por tela, CTA principal) · `approve` (verde, **custom**: aprovar e confirmar ganho) · `outline` (secundário: Exportar, Comparar versões) · `ghost` (ações de linha: Detalhes, Desfazer) · `destructive-outline` (Reprovar, Revogar) · `link` (Ver projetos, Abrir funil) · tamanhos `sm`/`md` · `icon-sm` (24×24, só ícone, sempre com `aria-label` e Tooltip; ex.: "Preencher até dezembro" na MonthlyGrid) |
 | Input | ativo | default, disabled, error; numéricos com sufixo/prefixo (R$, %, meses) e alinhamento à direita |
 | Select | ativo | Filtros (modelo de contrato, margem), seletor de BU |
 | Combobox (Command + Popover) | ativo | Buscar pessoa/cliente/cargo |
 | Date Picker (Calendar + Popover) | ativo | Datas `dd/mm/aaaa`, competência `mês/aaaa` |
 | Textarea | ativo | Comentário de aprovação, motivo de renovação/perda |
-| Tabs | ativo | Underline laranja na aba ativa (Mês/Trimestre/Ano, Kanban/Lista, cenários, abas do projeto, cadastros) |
+| Tabs | ativo | `default`: underline laranja na aba ativa (Mês/Trimestre/Ano, Kanban/Lista, cenários, abas do projeto, cadastros) · `secondary`: underline neutro (`--muted-foreground`) para sub-abas dentro de uma aba (ex.: Resumo do mês / Grade anual); o laranja fica só no nível principal |
 | Table + TanStack Table | ativo | Tabelas densas, ordenação, colunas numéricas à direita, cabeçalho fixo |
 | Card | ativo | Container padrão (`--card`, borda, radius-lg, padding 24) |
 | Badge | ativo | Variantes por status: `ok`, `warn`, `crit`, `info`, `neutral` (**custom**, ver tokens) |
