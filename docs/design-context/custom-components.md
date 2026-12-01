@@ -111,7 +111,7 @@ Permissão × perfil com valores "Sim" (ok), "Da própria BU"/"Atribuídas" (war
 **Figma:** N/A
 
 **Descrição:** grade de 12 meses de um ano fiscal (jan–dez) com coluna de total, em modo leitura ou edição. Usada em contrato do prestador, preço de item, tabela de referência e metas.
-**Anatomia:** Card · link "Ir para ações da grade" (visível no foco) · ScrollArea horizontal focável (`aria-label` "Grade de <ano>, role horizontalmente") · `<table>` semântica · 1ª coluna fixa (200px, `text-body-strong`) · 12 colunas de mês (mín. 88px, cabeçalho `jan/27`, `tabular-nums`, à direita) · coluna de total fixa à direita ("Total <ano>" ou "Média") · linha de total opcional · legenda "Valores em R$" e "▌ valor diferente do mês anterior" sempre visíveis.
+**Anatomia:** Card · link "Ir para ações da grade" (visível no foco) · contêiner horizontal focável com overflow nativo e scrollbar estilizada (`.registry-scroll`; exceção ao ScrollArea, 1.5.0) (`aria-label` "Grade de <ano>, role horizontalmente") · `<table>` semântica · 1ª coluna fixa (200px, `text-body-strong`) · 12 colunas de mês (mín. 128px com input de 120px, 1.5.0, cabeçalho `jan/27`, `tabular-nums`, à direita) · coluna de total fixa à direita ("Total <ano>" ou "Média") · linha de total opcional · legenda "Valores em R$" e "▌ valor diferente do mês anterior" sempre visíveis.
 **Variantes:** célula `number` (Input numérico; formato `8.400,00`) · célula `checkbox` (vínculo item × mês; 1ª coluna com checkbox tri-state "todo o ano"; menu por mês "Copiar de <mês anterior>" / "Desmarcar todos").
 **Estados:** Default · Hover (linha em `--muted`) · Focus (anel `--ring` 2px, offset 2px; 4px de espaço interno; `scroll-padding` para colunas fixas e GridActionBar) · Disabled (célula `--muted`, texto `--muted-foreground`, motivo em Tooltip e texto oculto) · Loading (Skeleton de 6 linhas com as mesmas colunas) · Empty (título + frase + CTA, definido por tela) · Edição: célula alterada (`--status-info` + texto oculto "alterado nesta edição") e inválida (borda `--destructive`, `aria-invalid`, mensagem própria por `aria-describedby`).
 **Tokens aplicados:** `--card`, `--border`, `--muted`, `--input`, `--foreground`, `--muted-foreground`, `--ring`, `--status-info`, `--destructive`; marcador de mudança `--muted-foreground` (ver design-system.md).
@@ -119,7 +119,7 @@ Permissão × perfil com valores "Sim" (ok), "Da própria BU"/"Atribuídas" (war
 - Teclado: Tab entra na grade uma vez (roving tabindex); setas movem; Home/End início/fim da linha; Enter edita/confirma; Esc desfaz a digitação da célula.
 - Atalho "Preencher até dezembro": Button `icon-sm` (ArrowRightToLine, `tabIndex=-1`) + Ctrl+Shift+→ (`aria-keyshortcuts`).
 - Colar do Google Sheets preenche a partir da célula ativa; excedente além de dezembro é ignorado com aviso.
-- Número nunca com reticências: a coluna cresce. Texto longo na 1ª coluna trunca com Tooltip.
+- Número nunca com reticências: a coluna cresce. Texto longo na 1ª coluna trunca com Tooltip. **Dívida conhecida (1.5.0):** com o botão "Preencher até dezembro" visível, valor de 7+ dígitos corta 1 dígito na célula ativa — viola esta regra e deve ser corrigido, não copiado.
 - Sempre há overflow na largura mínima (1280px): fade de 24px (`transparent` → `--card`) e scrollbar visíveis.
 - Salvamento explícito pela GridActionBar; sem autosave. Células com `aria-label` incluindo a unidade ("Contrato, março de 2027, em reais").
 
@@ -140,6 +140,7 @@ Permissão × perfil com valores "Sim" (ok), "Da própria BU"/"Atribuídas" (war
 **Regras de uso:**
 - Enquanto a barra está visível, "Salvar" é o único botão `default` da tela; as ações de cabeçalho somem.
 - "Descartar alterações" e sair da tela com alterações abrem o mesmo AlertDialog.
+- **Limitação conhecida (1.5.0):** voltar/avançar do navegador não é interceptado (o roteador do Next trata `popstate`) e descarta o rascunho sem perguntar; recarregar/fechar a aba mostram o aviso nativo (`beforeunload`).
 - Grade financeira crítica (tabela de referência, contrato) confirma o salvamento com AlertDialog de impacto.
 
 **Consideração para DS da Squadfy:** [ ] Sim / [x] Exclusivo deste projeto

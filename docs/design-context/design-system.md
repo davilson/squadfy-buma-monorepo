@@ -16,6 +16,8 @@
 Tokens implementados como **CSS variables** no `globals.css` (convenção do shadcn), consumidas pelo Tailwind. Tema escuro é o padrão; tema claro em `:root[data-theme="light"]` / classe `.light` (via `next-themes`).
 
 > ⚠️ **Valores aproximados**, extraídos visualmente do `screens.pdf`. Validar contraste (ver [accessibility.md](accessibility.md)) ao implementar e registrar os valores finais via `/cortex:design-update`.
+>
+> **Tema claro (1.5.0):** valores validados por cálculo de contraste WCAG; **ainda não implementado no código** (sem `next-themes` nem bloco `.light` no `globals.css`). Ao implementar, usar exatamente estes valores.
 
 ---
 
@@ -23,26 +25,26 @@ Tokens implementados como **CSS variables** no `globals.css` (convenção do sha
 
 ### Neutros e superfícies
 
-| Token (CSS var) | Escuro | Claro [PENDENTE] | Uso |
+| Token (CSS var) | Escuro | Claro | Uso |
 |---|---|---|---|
 | `--background` | `#0A0A0A` | `#FAFAFA` | Fundo da página e da sidebar |
 | `--card` | `#141414` | `#FFFFFF` | Cards, painéis |
 | `--muted` | `#1C1C1C` | `#F4F4F5` | Inputs, células livres, sub-cards (ex.: blocos da projeção) |
 | `--border` | `#2A2A2A` | `#E4E4E7` | Bordas de card, divisórias de tabela |
-| `--input` | `#2E2E2E` | `#D4D4D8` | Borda de input |
+| `--input` | `#2E2E2E` (≈ 1,5:1 — dívida, ver CHANGELOG 1.5.0) | `#8A8A93` (≈ 3,4:1 sobre `--card`; 3,1:1 sobre `--muted`) | Borda de input |
 | `--foreground` | `#FAFAFA` | `#0A0A0A` | Texto principal, números |
 | `--muted-foreground` | `#A1A1AA` | `#52525B` | Texto secundário, labels de coluna, legendas |
-| `--subtle-foreground` | `#8A8A93` | `#71717A` | Texto terciário (timestamps). **Nunca abaixo de 4.5:1** |
-| `--ring` | `#F97316` | `#EA580C` | Foco |
+| `--subtle-foreground` | `#8A8A93` | `#63636B` (≈ 5,4:1 sobre `--muted`; `#71717A` daria 4,4:1 e reprova) | Texto terciário (timestamps). **Nunca abaixo de 4.5:1** |
+| `--ring` | `#F97316` | `#C2410C` (≈ 5,0:1 sobre `--background`) | Foco |
 
 ### Marca e ação
 
 | Token | Escuro | Claro | Uso |
 |---|---|---|---|
-| `--primary` | `#F97316` | `#EA580C` | CTA principal ("Nova proposta", "Enviar para aprovação"), barras de progresso, aba ativa, item ativo da nav (bolinha) |
-| `--primary-foreground` | `#0A0A0A` (≈ 7,1:1; branco ≈ 2,8:1 reprova) | `#FFFFFF` [PENDENTE de validação no tema claro] | Texto sobre laranja e sobre verde (`approve`) |
-| `--primary-soft` | `#FDBA8C` | `#FED7AA` | Série secundária (ex.: "Contratado a faturar") |
-| `--approve` | `#16A34A` | `#15803D` | **Só** "Aprovar proposta", "Confirmar proposta ganha", "Confirmar" (ação crítica). Texto `--primary-foreground` (`#0A0A0A`, ≈ 6,0:1; branco ≈ 3,3:1 reprova) |
+| `--primary` | `#F97316` | `#C2410C` (com branco ≈ 5,2:1; `#EA580C` com branco daria 3,6:1 e reprova) | CTA principal ("Nova proposta", "Enviar para aprovação"), barras de progresso, aba ativa, item ativo da nav (bolinha) |
+| `--primary-foreground` | `#0A0A0A` (≈ 7,1:1; branco ≈ 2,8:1 reprova) | `#FFFFFF` (sobre `--primary` ≈ 5,2:1; sobre `--approve` ≈ 5,0:1) | Texto sobre laranja e sobre verde (`approve`) |
+| `--primary-soft` | `#FDBA8C` | `#EA580C` (≈ 3,6:1 sobre `--card`, mínimo 3:1 para série de gráfico) | Série secundária (ex.: "Contratado a faturar") |
+| `--approve` | `#16A34A` | `#15803D` | **Só** "Aprovar proposta", "Confirmar proposta ganha", "Confirmar" (ação crítica). Texto `--primary-foreground` (escuro: `#0A0A0A`, ≈ 6,0:1, branco ≈ 3,3:1 reprova; claro: `#FFFFFF`, ≈ 5,0:1) |
 | `--destructive` | `#DC2626` | `#B91C1C` | Borda e fundo de ações destrutivas e de célula inválida. **Não usar como cor de texto** no escuro (≈ 4,1:1): texto de erro e do `destructive-outline` = `--status-crit-foreground` |
 
 ### Status (semáforo e badges)
@@ -57,6 +59,16 @@ Badge = fundo escurecido + borda + texto claro da mesma família.
 | `--status-info` | `#172554` | `#93C5FD` | `#1E3A8A` | "Em andamento", "Em aprovação", "Contratar", callouts informativos |
 | `--status-neutral` | `#262626` | `#D4D4D8` | `#404040` | "Rascunho", "Prevista", "Aguardando início", modelo de contrato |
 
+**Tema claro (1.5.0):** fundo claro + texto escuro + borda média da mesma família.
+
+| Token | Fundo (claro) | Texto (claro) `-foreground` | Borda (claro) `-border` | Contraste do texto |
+|---|---|---|---|---|
+| `--status-ok` | `#DCFCE7` | `#166534` | `#86EFAC` | ≈ 6,5:1 |
+| `--status-warn` | `#FEF9C3` | `#854D0E` | `#FDE047` | ≈ 6,4:1 |
+| `--status-crit` | `#FEE2E2` | `#991B1B` | `#FCA5A5` | ≈ 6,8:1 (≈ 8,0:1 sobre `--background`, para erro de campo) |
+| `--status-info` | `#DBEAFE` | `#1E40AF` | `#93C5FD` | ≈ 7,2:1 |
+| `--status-neutral` | `#F4F4F5` | `#3F3F46` | `#D4D4D8` | ≈ 9,5:1 |
+
 Badges e callouts (faixa de alerta acima do conteúdo) usam fundo + texto + borda `--status-*-border` da mesma família. A borda é decorativa (o texto carrega o significado).
 
 ### Marcador de mudança em grade (1.3.0)
@@ -65,16 +77,16 @@ Badges e callouts (faixa de alerta acima do conteúdo) usam fundo + texto + bord
 
 ### Gráficos e séries
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--chart-1` | `#F97316` | Realizado / faturado / confirmado |
-| `--chart-2` | `#FDBA8C` | Contratado a faturar |
-| `--chart-3` | `#C026D3` | Pipeline ponderado / em negociação |
-| `--chart-4` | `#2563EB` | Em aprovação |
-| `--chart-5` | `#1E40AF` | Enviada |
-| `--chart-muted` | `#525252` | Orçado, rascunho, perdida, "falta para a meta" |
-| `--chart-partial` | `#9A3412` | Período parcial (mês corrente) |
-| `--alloc-other-bu` | `#4A2A14` | Alocação em outra BU / parcial (mapa de capacidade). Precisa de legenda (ver ux-audit) |
+| Token | Escuro | Claro (1.5.0, ≥ 3:1 sobre `--card`) | Uso |
+|---|---|---|---|
+| `--chart-1` | `#F97316` | `#C2410C` (≈ 5,2:1) | Realizado / faturado / confirmado |
+| `--chart-2` | `#FDBA8C` | `#EA580C` (≈ 3,6:1) | Contratado a faturar |
+| `--chart-3` | `#C026D3` | `#C026D3` (≈ 4,7:1) | Pipeline ponderado / em negociação |
+| `--chart-4` | `#2563EB` | `#2563EB` (≈ 5,2:1) | Em aprovação |
+| `--chart-5` | `#1E40AF` | `#1E40AF` (≈ 8,7:1) | Enviada |
+| `--chart-muted` | `#525252` | `#8A8A93` (≈ 3,4:1) | Orçado, rascunho, perdida, "falta para a meta" |
+| `--chart-partial` | `#9A3412` | `#9A3412` | Período parcial (mês corrente) |
+| `--alloc-other-bu` | `#4A2A14` | `#FED7AA` (preenchimento; legenda obrigatória) | Alocação em outra BU / parcial (mapa de capacidade). Precisa de legenda (ver ux-audit) |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Gerado em:** 2026-11-30
 **Responsável:** Davilson de Castro (Tech Lead, responsável pelo design desde 01/12/2026)
-**Última atualização:** 2026-12-01 (v1.4.0)
+**Última atualização:** 2026-12-01 (v1.5.0)
 **Atualizado via:** /cortex:design-update
 
 > Fonte de verdade de design do projeto. Alterações requerem aprovação do designer responsável.
@@ -36,7 +36,7 @@
 
 **DS adotado:** shadcn/ui (Radix + Tailwind) com tokens do BU Manager em CSS variables
 **Figma principal:** não existe; referência visual = `docs/assets/screens.pdf`
-**Temas:** escuro (canônico) + claro (derivado, [PENDENTE de validação visual])
+**Temas:** escuro (canônico) + claro (derivado; tokens validados por contraste em 1.5.0, implementação pendente)
 **Tipografia:** JetBrains Mono (títulos de tela em CAIXA ALTA, números de destaque) + Inter (corpo, tabelas, labels); números sempre `tabular-nums`
 
 **Princípios de UX (resumo):**

@@ -60,6 +60,7 @@ Ferramenta interna desktop: sem modo offline. Ao perder a conexão, banner no to
 
 ## Validação de formulários
 
-- **Quando:** on blur por campo + on submit; campos numéricos recalculam o resumo financeiro on change (debounce de 300ms).
+- **Quando:** a primeira validação de cada campo acontece ao sair dele (on blur) ou no submit. Depois que o campo mostrou erro, revalida a cada digitação e o erro some assim que o valor fica correto, sem esperar o blur (react-hook-form `mode: 'onTouched'`). Motivo: um erro que só sumia no blur mudava o layout no meio do clique e o clique no botão abaixo se perdia (epic-002).
+- **Recálculo on change:** campos numéricos recalculam o resumo financeiro a cada digitação. Debounce de 300ms **só** quando o resumo é região `aria-live` (para o leitor de tela não anunciar cada tecla); prévia que não é anunciada recalcula na hora.
 - **Posição:** abaixo do campo, texto `--status-crit-foreground`.
 - **Ícone de erro:** não (texto basta).
