@@ -20,6 +20,14 @@ export const ERROR_MESSAGES: Record<DomainErrorCode | 'internal_error', string> 
   cannot_deactivate_self: 'Você não pode desativar o próprio acesso.',
   last_general_director: 'É preciso manter ao menos uma Diretoria geral ativa.',
   role_not_assignable: 'Esse perfil ainda não pode ser atribuído.',
+  year_exists: 'Esse ano já existe. Abra o ano para alterar os valores.',
+  archive_blocked: 'Não é possível arquivar: ainda há prestadores ativos ou em contratação vinculados. Altere-os primeiro.',
+  item_not_priced: 'Um dos itens não tem preço no mês escolhido. Cadastre o preço em Itens de custo.',
+  invalid_cnpj: 'CNPJ inválido. Confira os 14 dígitos.',
+  duplicate_cnpj: 'Já existe um cliente com este CNPJ.',
+  duplicate_position: 'Já existe esse cargo com esse nível. Escolha outro nível ou edite o cargo existente.',
+  duplicate_slug: 'Já existe uma BU com esse identificador. Escolha outro.',
+  invalid_thresholds: 'Revise os limites do semáforo: o de Atenção não pode passar do de No alvo.',
   internal_error: 'Algo deu errado do nosso lado. Tente de novo em instantes.',
 }
 

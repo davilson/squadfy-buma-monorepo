@@ -1,0 +1,52 @@
+# Plan: epic-002-cadastros-base
+
+> Gerado pelo Execution Mode (Tech Lead) em 01/12/2026 a partir de `architecture.md` e `design/design.md` (GATE-D aprovado, PM liberou, QA de design obrigatório).
+> Branch: `feat/epic-002-cadastros-base`. Um commit por fase com GATE VERDE (lint + typecheck + testes; build e E2E na Fase 5).
+> Baseline (main, 01/12/2026): lint ✓ · typecheck ✓ · test ✓ (174).
+> Se você está trabalhando nesta feature, atualize este arquivo conforme progride.
+
+## FASE 1 — Dinheiro, ano fiscal e revisões de grade [Completada ✅]
+> Agents: nenhum (implementação direta) · Skill: nenhuma
+
+Arquivos: `package.json` (decimal.js), `src/domain/money/decimal.ts`, `src/domain/money/cents.ts`, `src/domain/money/bp.ts`, `src/domain/money/brl.ts`, `src/domain/money/index.ts`, `src/domain/money/cents.test.ts`, `src/domain/money/bp.test.ts`, `src/domain/money/brl.test.ts`, `src/domain/fiscal/fiscal-year.ts`, `src/domain/fiscal/monthly-grid.ts`, `src/domain/fiscal/monthly-grid.test.ts`, `src/domain/shared/ids.ts`, `src/domain/shared/errors.ts`, `src/server/services/errors.ts`, `src/server/db/plugins/year-plan.ts`, `src/server/repositories/year-plans.ts`, `tests/integration/year-plans.repo.test.ts`
+
+- Primitivas `Cents`/`Bp` com decimal.js, arredondamento meio para longe do zero, parse/format BRL.
+- `MonthlyGrid<T>`, `copyGrid(adjustBp?)`, `fillEvenly`, `sumGrid`.
+- Plugin de revisão (fiscalYear, revision, supersededAt, índices, bloqueio de update/delete) + repositório genérico (current, history, appendRevision, createYear) testado contra um model de teste.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (221)
+
+## FASE 2 — BUs e metas [Não Iniciada ⏳]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/domain/goals/goals.ts`, `src/domain/goals/goals.test.ts`, `src/domain/registry/archive-rules.ts`, `src/domain/registry/archive-rules.test.ts`, `src/server/db/models/business-unit.ts`, `src/server/db/models/bu-goal-plan.ts`, `src/server/db/indexes.ts`, `src/server/repositories/business-units.ts`, `src/server/repositories/bu-goals.ts`, `src/server/services/business-units.ts`, `src/server/services/goals.ts`, `src/server/services/schemas/registry.ts`, `src/server/services/dto/business-unit.ts`, `src/server/services/dto/goal-plan.ts`, `src/server/authz/actions.ts`, `src/server/authz/policy.ts`, `src/server/authz/nav.ts`, `src/app/(app)/cadastros/layout.tsx`, `src/app/(app)/cadastros/page.tsx`, `src/app/(app)/cadastros/loading.tsx`, `src/app/(app)/cadastros/bus/page.tsx`, `src/app/(app)/cadastros/bus/actions.ts`, `src/components/registry/registry-tabs.tsx`, `src/components/registry/fiscal-year-select.tsx`, `src/components/registry/money-input.tsx`, `src/components/registry/monthly-grid-input.tsx`, `src/components/registry/revision-history.tsx`, `src/components/registry/copy-year-dialog.tsx`, `src/components/registry/business-units-table.tsx`, `src/components/registry/business-unit-dialog.tsx`, `src/components/registry/goal-plan-form.tsx`, `src/lib/format.ts`, `src/lib/labels.ts`, `tests/integration/business-units.service.test.ts`, `tests/integration/goals.service.test.ts`, `tests/permissions/matrix.test.ts`, `tests/permissions/registry-actions.test.ts`, `tests/setup/factories.ts`
+
+- Ações `registry.view` / `registry.edit`, item "Cadastros e metas" na sidebar.
+- Shell da seção (abas como rotas, Select de ano, 404 no layout).
+- MonthlyGrid + GridActionBar (componentes base de todas as grades) + Dialog de cópia de ano + Sheet de histórico.
+
+## FASE 3 — Cargos e tabela de referência [Não Iniciada ⏳]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/domain/reference/reference-price.ts`, `src/domain/reference/reference-price.test.ts`, `src/server/db/models/position.ts`, `src/server/db/models/reference-price-plan.ts`, `src/server/repositories/positions.ts`, `src/server/repositories/reference-prices.ts`, `src/server/services/positions.ts`, `src/server/services/reference-prices.ts`, `src/server/services/dto/position.ts`, `src/server/services/dto/reference-price.ts`, `src/app/(app)/cadastros/cargos/page.tsx`, `src/app/(app)/cadastros/cargos/actions.ts`, `src/app/(app)/cadastros/tabela-referencia/page.tsx`, `src/app/(app)/cadastros/tabela-referencia/actions.ts`, `src/components/registry/positions-table.tsx`, `src/components/registry/position-dialog.tsx`, `src/components/registry/reference-price-grid.tsx`, `tests/integration/positions.service.test.ts`, `tests/integration/reference-prices.service.test.ts`
+
+- Margem implícita entra na Fase 4 (depende do custo dos prestadores); aqui a coluna fica fora do DTO.
+
+## FASE 4 — Itens de custo, prestadores e custo [Não Iniciada ⏳]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/domain/cost/constants.ts`, `src/domain/cost/provider-cost.ts`, `src/domain/cost/position-average.ts`, `src/domain/cost/provider-cost.test.ts`, `src/domain/cost/position-average.test.ts`, `src/domain/registry/provider-status.ts`, `tests/fixtures/reference/provider-cost.ts`, `src/server/db/models/cost-item.ts`, `src/server/db/models/cost-item-price-plan.ts`, `src/server/db/models/provider.ts`, `src/server/db/models/provider-plan.ts`, `src/server/repositories/cost-items.ts`, `src/server/repositories/providers.ts`, `src/server/services/cost-items.ts`, `src/server/services/providers.ts`, `src/server/services/dto/cost-item.ts`, `src/server/services/dto/provider.ts`, `src/server/redact.ts`, `src/app/(app)/cadastros/itens/page.tsx`, `src/app/(app)/cadastros/itens/actions.ts`, `src/app/(app)/cadastros/prestadores/page.tsx`, `src/app/(app)/cadastros/prestadores/actions.ts`, `src/app/(app)/cadastros/prestadores/[id]/page.tsx`, `src/components/registry/cost-items-table.tsx`, `src/components/registry/cost-item-dialog.tsx`, `src/components/registry/providers-table.tsx`, `src/components/registry/provider-dialog.tsx`, `src/components/registry/provider-plan-form.tsx`, `src/components/registry/provider-items-matrix.tsx`, `src/components/registry/provider-cost-summary.tsx`, `tests/integration/cost-items.service.test.ts`, `tests/integration/providers.service.test.ts`, `tests/integration/log-redaction.test.ts`, `tests/permissions/provider-salary.test.ts`
+
+## FASE 5 — Clientes, seed fictício, E2E e docs [Não Iniciada ⏳]
+> Agents: design-compliance-checker (uma vez sobre o diff de UI) · Skill: nenhuma
+
+Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `src/server/db/models/client.ts`, `src/server/repositories/clients.ts`, `src/server/services/clients.ts`, `src/server/services/dto/client.ts`, `src/app/(app)/cadastros/clientes/page.tsx`, `src/app/(app)/cadastros/clientes/actions.ts`, `src/components/registry/clients-table.tsx`, `src/components/registry/client-dialog.tsx`, `scripts/seed.ts`, `scripts/seed-registry-dev.ts`, `tests/integration/clients.service.test.ts`, `tests/e2e/registry.spec.ts`, `docs/technical-context/BUSINESS_LOGIC.md`, `docs/business-context/features/cadastros-base.md`, `docs/business-context/PRODUCT_STRATEGY.md`, `docs/technical-context/adr/0008-versionamento-e-congelamento.md`, `docs/technical-context/CODEBASE_GUIDE.md`
+
+## Aprendizados
+### Fase 1
+- `decimal.js` 10.6.0 (jul/2025) fixado. `Decimal.clone` com `ROUND_HALF_UP` = meio para longe do zero, igual ao `ROUND` do Sheets.
+- Grade vigente marcada por `isCurrent` (além de `supersededAt`): índice parcial do MongoDB não aceita filtro `campo: null`. O plugin só permite o update `$set { isCurrent: false, supersededAt }`.
+- `save` do repositório genérico recebe `expectedRevision` (0 = ano vazio); divergiu → `conflict`. `createYear` não sobrescreve (`year_exists`).
+- Mongoose 9: `Model.create([...])` não aceita o tipo genérico `Doc`; usado `new M(data).save({ session })`.
+- `parseBRL` aceita colagem do Sheets em pt-BR ("8.400,00") e em inglês ("8400.50"); rejeita mais de 2 casas.
+- Códigos de erro novos: `year_exists`, `archive_blocked`, `item_not_priced`, `invalid_cnpj`, `duplicate_cnpj`, `duplicate_position`, `duplicate_slug`, `invalid_thresholds` (mensagens pt-BR em services/errors.ts).
