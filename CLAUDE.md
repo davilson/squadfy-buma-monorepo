@@ -1,6 +1,6 @@
 # BU Manager (squadfy-buma-monorepo)
 
-> Framework Cortex v2.0.0 · Gerado por `/docs-commands:discover` em 2026-11-30 · Não editar manualmente
+> Framework Cortex v2.0.0 · Gerado por `/engineer:discover` em 2026-12-01 · Não editar manualmente
 
 ---
 
@@ -9,12 +9,13 @@
 | Campo | Valor |
 |---|---|
 | **Nome** | BU Manager (`squadfy-buma-monorepo`) |
-| **Stack** | Next.js + MongoDB/Mongoose + Better Auth + Amplify |
-| **Backend** | Não detectado — planejado em `src/server/` e `src/domain/` (app único Next.js) |
-| **Frontend** | Não detectado — planejado em `src/app/` e `src/components/` |
-| **Testes** | Não configurado — planejado: Vitest + Playwright |
+| **Stack** | Next.js 16 + MongoDB/Mongoose 9 + Better Auth + Node 22 |
+| **Backend** | `src/server/` (serviços, authz, auditoria, repositórios, db) e `src/domain/` (regras puras) — app único Next.js |
+| **Frontend** | `src/app/` (rotas, Server Actions) e `src/components/` (shadcn/ui + Tailwind 4) |
+| **Testes** | Vitest (unitário, integração, permissão) + Playwright (E2E) — `pnpm verify`, `pnpm test:e2e` |
 
-> Projeto greenfield: ainda não há código. Estrutura-alvo em `docs/technical-context/CODEBASE_GUIDE.md`.
+> Em desenvolvimento: epic-001 (fundação) e epic-002 (cadastros base) entregues. Hosting no Amplify, MCP e CI ainda planejados.
+> Estrutura e coleções em `docs/technical-context/CODEBASE_GUIDE.md`.
 
 ---
 
@@ -30,11 +31,11 @@ O Boot carrega contexto completo de `docs/` e atualiza `MEMORY.md` automaticamen
 
 > Extraídas de `docs/technical-context/briefing/critical-rules.md`
 
-- **Dinheiro nunca em float:** centavos inteiros (`Cents`) e basis points (`Bp`), cálculo com `decimal.js`, arredondar só no fim.
+- **Dinheiro nunca em float:** centavos inteiros (`Cents`) e basis points (`Bp`), cálculo com `decimal.js` (`ROUND_HALF_UP`), arredondar só no fim.
 - **Cálculo só em `src/domain/`:** funções puras, com teste unitário e caso de referência da planilha.
-- **Tudo pela camada de serviços:** tela e MCP chamam `src/server/services`; nunca models/repositórios direto.
-- **Salário nunca vaza:** permissão e filtragem de campo no servidor (`authz.assert`, `serializePerson`), igual para tela e agente.
-- **Escritas auditadas e transacionais; nada financeiro apagado:** `audit_events` na mesma transação; versionar ou arquivar, nunca editar/deletar.
+- **Tudo pela camada de serviços:** tela e MCP chamam `src/server/services`; nunca models/repositórios direto (garantido por lint).
+- **Salário nunca vaza:** `assertCan` e serializadores por campo no servidor, igual para tela e agente; até a ADR-011, só dados fictícios de contrato.
+- **Escritas auditadas e transacionais; nada financeiro apagado:** `audit_events` na mesma transação; nova revisão/versão ou arquivamento, nunca editar/deletar.
 
 Para a lista completa: `docs/technical-context/briefing/critical-rules.md`
 
@@ -50,9 +51,11 @@ Para a lista completa: `docs/technical-context/briefing/critical-rules.md`
 - **ADR-004** — Domínio puro + camada de serviços única para tela e MCP (code-organization)
 - **ADR-005** — Better Auth: Google SSO, OAuth 2.1 para MCP (sem 2FA) (security)
 - **ADR-006** — Servidor MCP como Route Handler no Next (api)
-- **ADR-008** — Versionamento por vigência e congelamento de propostas (domain)
+- **ADR-008** — Versionamento por vigência e congelamento de propostas; grades anuais por revisão (domain)
 - **ADR-009** — Permissões no servidor + auditoria de toda escrita (security)
 - **ADR-010** — Precificação por markup sobre custo, por componente (domain)
+
+Pendente: **ADR-011** (criptografia de salário) — bloqueia valores reais de contrato.
 
 ---
 
@@ -60,11 +63,12 @@ Para a lista completa: `docs/technical-context/briefing/critical-rules.md`
 
 | Diretório | Conteúdo |
 |---|---|
-| `.claude/commands/cortex/` | Comandos e regras genéricas dos modos do Framework Cortex |
+| `.claude/master/` | Protocolos genéricos do Framework Cortex |
 | `.claude/agents/` | Agentes especializados |
-| `.claude/commands/` | Demais comandos (design, engineer, product, docs, etc.) |
+| `.claude/commands/` | Comandos de ativação dos modos (cortex, design, engineer, product, docs…) |
 | `docs/technical-context/` | Stack, ADRs e regras críticas do projeto |
 | `docs/business-context/` | Estratégia, personas e backlog |
+| `docs/design-context/` | Design System e padrões de UX (alterar só via `/cortex:design-update`) |
 | `docs/.cortex/sessions/` | Estado das features em desenvolvimento |
 
 ---
