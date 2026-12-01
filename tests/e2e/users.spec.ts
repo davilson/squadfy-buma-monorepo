@@ -7,7 +7,8 @@ test.describe('Usuários e acessos', () => {
     await e2e.person({ email: 'dg@squadfy.com.br', name: 'Dora Geral', role: 'general_director', login: true })
 
     await page.goto('/')
-    await expect(page).toHaveURL(/\/agentes\/auditoria$/)
+    // Primeiro item da navegação (ordem do protótipo): Cadastros e metas.
+    await expect(page).toHaveURL(/\/cadastros\/bus$/)
     await page.getByRole('link', { name: 'Usuários e acessos' }).click()
     await expect(page.getByRole('heading', { name: 'Usuários e acessos' })).toBeVisible()
 

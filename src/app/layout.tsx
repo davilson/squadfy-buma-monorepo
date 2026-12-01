@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
+import { AssertiveAnnouncer } from '@/components/feedback/notify'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
+        <AssertiveAnnouncer />
       </body>
     </html>
   )

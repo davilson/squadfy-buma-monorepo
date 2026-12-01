@@ -17,6 +17,9 @@ export const ACTIONS = {
   // Gestão de acesso e trilha (Fase 1)
   'users.manage': 'Gerenciar usuários e acessos',
   'audit.view': 'Ver auditoria',
+  // Cadastros (épico 002): BUs/metas/tabela de referência seguem em pricing.edit
+  'registry.view': 'Ver cadastros',
+  'registry.edit': 'Editar cadastros (prestadores, cargos, itens, clientes)',
 } as const
 
 export type Action = keyof typeof ACTIONS

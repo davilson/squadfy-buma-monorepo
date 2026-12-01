@@ -3,20 +3,9 @@ import type { Model, QueryFilter, Types } from 'mongoose'
 import { fiscalYear, type FiscalYear } from '@/domain/fiscal/fiscal-year'
 import { DomainError } from '@/domain/shared/errors'
 import { asUserProfileId, type UserProfileId } from '@/domain/shared/ids'
+import type { YearPlanDocBase } from '@/server/db/plugins/year-plan'
 import type { DbSession } from '@/server/db/transaction'
 import { isDuplicateKeyError, toObjectId } from './errors'
-
-/** Campos do plugin `yearPlanPlugin` presentes em todo documento de grade anual. */
-export interface YearPlanDocBase {
-  _id: Types.ObjectId
-  fiscalYear: number
-  revision: number
-  isCurrent: boolean
-  supersededAt: Date | null
-  reason: string | null
-  createdBy: Types.ObjectId | null
-  createdAt: Date
-}
 
 export interface YearPlan<P> {
   id: string
@@ -26,12 +15,14 @@ export interface YearPlan<P> {
   isCurrent: boolean
   createdAt: Date
   createdBy: UserProfileId | null
+  origin: 'screen' | 'agent' | 'system'
   reason: string | null
   payload: P
 }
 
 export interface RevisionMeta {
   createdBy: string | null
+  origin?: 'screen' | 'agent' | 'system'
   reason?: string | null
 }
 
@@ -58,6 +49,7 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
     isCurrent: doc.isCurrent,
     createdAt: doc.createdAt,
     createdBy: doc.createdBy ? asUserProfileId(doc.createdBy.toHexString()) : null,
+    origin: doc.origin ?? 'screen',
     reason: doc.reason ?? null,
     payload: cfg.toPayload(doc),
   })
@@ -87,6 +79,7 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
       isCurrent: true,
       supersededAt: null,
       reason: meta.reason ?? null,
+      origin: meta.origin ?? 'screen',
       createdBy: meta.createdBy ? toObjectId(meta.createdBy) : null,
     }
     try {
@@ -168,5 +161,7 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
     },
   }
 }
+
+export type { YearPlanDocBase }
 
 export type YearPlanRepo<P> = ReturnType<typeof createYearPlanRepo<YearPlanDocBase, P>>

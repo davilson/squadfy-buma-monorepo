@@ -16,7 +16,7 @@ Arquivos: `package.json` (decimal.js), `src/domain/money/decimal.ts`, `src/domai
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (221)
 
-## FASE 2 — BUs e metas [Não Iniciada ⏳]
+## FASE 2 — BUs e metas [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/domain/goals/goals.ts`, `src/domain/goals/goals.test.ts`, `src/domain/registry/archive-rules.ts`, `src/domain/registry/archive-rules.test.ts`, `src/server/db/models/business-unit.ts`, `src/server/db/models/bu-goal-plan.ts`, `src/server/db/indexes.ts`, `src/server/repositories/business-units.ts`, `src/server/repositories/bu-goals.ts`, `src/server/services/business-units.ts`, `src/server/services/goals.ts`, `src/server/services/schemas/registry.ts`, `src/server/services/dto/business-unit.ts`, `src/server/services/dto/goal-plan.ts`, `src/server/authz/actions.ts`, `src/server/authz/policy.ts`, `src/server/authz/nav.ts`, `src/app/(app)/cadastros/layout.tsx`, `src/app/(app)/cadastros/page.tsx`, `src/app/(app)/cadastros/loading.tsx`, `src/app/(app)/cadastros/bus/page.tsx`, `src/app/(app)/cadastros/bus/actions.ts`, `src/components/registry/registry-tabs.tsx`, `src/components/registry/fiscal-year-select.tsx`, `src/components/registry/money-input.tsx`, `src/components/registry/monthly-grid-input.tsx`, `src/components/registry/revision-history.tsx`, `src/components/registry/copy-year-dialog.tsx`, `src/components/registry/business-units-table.tsx`, `src/components/registry/business-unit-dialog.tsx`, `src/components/registry/goal-plan-form.tsx`, `src/lib/format.ts`, `src/lib/labels.ts`, `tests/integration/business-units.service.test.ts`, `tests/integration/goals.service.test.ts`, `tests/permissions/matrix.test.ts`, `tests/permissions/registry-actions.test.ts`, `tests/setup/factories.ts`
@@ -24,6 +24,10 @@ Arquivos: `src/domain/goals/goals.ts`, `src/domain/goals/goals.test.ts`, `src/do
 - Ações `registry.view` / `registry.edit`, item "Cadastros e metas" na sidebar.
 - Shell da seção (abas como rotas, Select de ano, 404 no layout).
 - MonthlyGrid + GridActionBar (componentes base de todas as grades) + Dialog de cópia de ano + Sheet de histórico.
+
+Extras: `src/components/registry/{use-grid-draft,grid-action-bar,unsaved-changes,registry-editing,call-action,combobox,form-errors,archive-dialog,revision-tag,registry-skeleton,types}.ts(x)`, `src/components/feedback/notify.tsx`, `src/app/(app)/cadastros/{_lib/registry.ts,error.tsx,bus/loading.tsx}`, `src/server/services/{authors,conflict}.ts`, `src/server/services/dto/revision.ts`, `src/server/db/models/provider.ts` + `src/server/repositories/providers.ts` (contagem para bloquear arquivamento), `src/domain/registry/provider-status.ts`, `tests/e2e/registry.spec.ts`; shadcn: tabs, sheet, scroll-area, textarea, popover, command, card, alert, breadcrumb, input-group.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (294, inclui domínio adiantado das fases 3–4) · e2e ✓ (12) · design compliance: 2 bloqueantes + 14 ajustes corrigidos
 
 ## FASE 3 — Cargos e tabela de referência [Não Iniciada ⏳]
 > Agents: nenhum · Skill: nenhuma
@@ -50,3 +54,15 @@ Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `sr
 - Mongoose 9: `Model.create([...])` não aceita o tipo genérico `Doc`; usado `new M(data).save({ session })`.
 - `parseBRL` aceita colagem do Sheets em pt-BR ("8.400,00") e em inglês ("8400.50"); rejeita mais de 2 casas.
 - Códigos de erro novos: `year_exists`, `archive_blocked`, `item_not_priced`, `invalid_cnpj`, `duplicate_cnpj`, `duplicate_position`, `duplicate_slug`, `invalid_thresholds` (mensagens pt-BR em services/errors.ts).
+### Fase 2
+- Dependências novas (aprovadas): react-hook-form 7.92.0, @hookform/resolvers 7.0.6, cmdk 1.1.1 e componentes shadcn. A CLI pediu para sobrescrever `button.tsx` (variantes do DS): rodado com `yes n`, nada sobrescrito.
+- DS 1.1.0 aplicado no código: Button `icon-sm` = 24×24 (era 28px); Alert ganhou `ok/warn/crit/info`; utility `text-kpi`.
+- Tipo `YearPlanDocBase` mora em `db/plugins/year-plan.ts` (lint de fronteira proíbe `db → repositories`). Revisão ganhou `origin` (screen/agent/system) para o histórico.
+- `/` agora cai em `/cadastros/bus` (Cadastros é o 1º item da nav, ordem do protótipo); E2E de usuários ajustado.
+- **Bug achado no E2E:** `loading.tsx` na raiz de `/cadastros` fazia o `redirect()` do índice acontecer no cliente (resposta 200 + salto depois do streaming). Loading foi para cada aba; o índice agora redireciona no servidor.
+- MonthlyGrid: div nativa com `overflow-x` no lugar do ScrollArea (precisava de ref para o fade e sticky), scrollbar estilizada (`.registry-scroll`). Colunas de mês com mínimo 128px e input 120px (DS fala em mínimo 88px): com o botão "Preencher até dezembro" visível, valores de 7+ dígitos cortam 1 dígito na célula ativa — exceção registrada para o PR (não editei design.md, fora do perfil do Execution).
+- Compliance (B1): Sonner fixa `aria-live="polite"`; erros passam por `notifyError` (toast + região `assertive`). (B2): seletor de ano desabilitado durante edição (store `registry-editing`).
+- **Limitação conhecida:** voltar/avançar do navegador durante a edição não pergunta antes de descartar (o roteador do Next trata `popstate`); recarregar/fechar a aba são protegidos por `beforeunload`. Declarar no PR.
+- Conflito de revisão devolve `details { savedBy, savedAt }` (só nesse código) para a mensagem "alterada por Ana S. às 10:14".
+- Limites do semáforo padrão (35/30, 80/70, 90/75, R$ 50 mil/200 mil) só pré-preenchem um ano sem metas; o usuário confirma ao salvar.
+- `@axe-core/playwright` não está instalado (epic-001 também não usou): decidir na Fase 5.

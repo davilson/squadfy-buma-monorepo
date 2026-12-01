@@ -85,3 +85,36 @@ export function fakeActor(role: Role, buIds: string[] = []): Actor {
     requestId: 'req-test-0001',
   }
 }
+
+/** Prestador direto no banco (sem plano). `positionId` fictício quando não informado. */
+export async function providerDoc(
+  input: { buId: string; status?: 'active' | 'hiring' | 'offboarded'; positionId?: string; name?: string } = { buId: '' },
+): Promise<string> {
+  const conn = await getConnection()
+  const { providerModel } = await import('@/server/db/models/provider')
+  seq += 1
+  const doc = await providerModel(conn).create({
+    name: input.name ?? `Prestador ${seq}`,
+    buId: input.buId,
+    positionId: input.positionId ?? '0000000000000000000000ff',
+    status: input.status ?? 'active',
+  })
+  return doc._id.toHexString()
+}
+
+/** Payload válido de metas (R$ 750 mil/mês, margem 35%). */
+export function goalInput(buId: string, fiscalYear: number, expectedRevision = 0) {
+  return {
+    buId,
+    fiscalYear,
+    expectedRevision,
+    revenue: Array.from({ length: 12 }, () => 75_000_000),
+    marginTargetBp: 3500,
+    thresholds: {
+      margin: { ok: 3500, warn: 3000 },
+      occupancy: { ok: 8000, warn: 7000 },
+      revenue: { ok: 9000, warn: 7500 },
+      overdue: { ok: 5_000_000, warn: 20_000_000 },
+    },
+  }
+}

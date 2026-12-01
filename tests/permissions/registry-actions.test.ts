@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ROLES, type Role } from '@/domain/access/roles'
+import { DomainError } from '@/domain/shared/errors'
+import type { Actor } from '@/server/auth/actor'
+import { auditEventsRepo } from '@/server/repositories/audit-events'
+import { actorFrom, bu, goalInput, profile, resetDb } from '../setup/factories'
+
+let current: Actor | null = null
+vi.mock('@/server/auth/get-actor', () => ({
+  requireActorForAction: async () => {
+    if (!current) throw new DomainError('unauthenticated', 'no actor')
+    return current
+  },
+}))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+
+const bus = await import('@/app/(app)/cadastros/bus/actions')
+
+beforeEach(async () => {
+  await resetDb()
+  current = null
+})
+
+async function world(role: Role) {
+  const mine = await bu('Minha')
+  const me = await profile({ role, buIds: role === 'general_director' ? [] : [mine] })
+  current = actorFrom(me)
+  return { mine }
+}
+
+/** Escritas de BUs e metas: só a Diretoria geral (pricing.edit). */
+const WRITES = {
+  createBusinessUnit: () => bus.createBusinessUnit({ name: 'Varejo', slug: 'varejo' }),
+  updateBusinessUnit: ({ mine }: { mine: string }) => bus.updateBusinessUnit({ id: mine, version: 0, name: 'Outro nome' }),
+  archiveBusinessUnit: ({ mine }: { mine: string }) => bus.archiveBusinessUnit({ id: mine, version: 0 }),
+  saveGoalPlan: ({ mine }: { mine: string }) => bus.saveGoalPlan(goalInput(mine, 2027)),
+}
+
+describe('Server Actions de BUs e metas × perfil', () => {
+  for (const role of ROLES) {
+    for (const [name, attempt] of Object.entries(WRITES)) {
+      const allowed = role === 'general_director'
+      it(`${role} · ${name} → ${allowed ? 'permitido' : 'forbidden'}`, async () => {
+        const w = await world(role)
+        const result = await attempt(w)
+        if (allowed) {
+          expect(result).toMatchObject({ ok: true })
+        } else {
+          expect(result).toEqual({ ok: false, code: 'forbidden', message: 'Você não tem permissão para fazer isso.' })
+          expect((await auditEventsRepo.list({ limit: 5 })).items).toHaveLength(0)
+        }
+      })
+    }
+  }
+
+  it.each([
+    ['general_director', true],
+    ['bu_director', true],
+    ['manager', true],
+    ['viewer', false],
+  ] as const)('%s · loadGoalHistory da própria BU → %s', async (role, allowed) => {
+    const { mine } = await world(role)
+    const result = await bus.loadGoalHistory({ buId: mine, fiscalYear: 2027 })
+    expect(result.ok).toBe(allowed)
+  })
+
+  it('Diretor da BU: histórico de outra BU → forbidden idêntico ao de BU inexistente', async () => {
+    await world('bu_director')
+    const other = await bu('Outra')
+    const real = await bus.loadGoalHistory({ buId: other, fiscalYear: 2027 })
+    const ghost = await bus.loadGoalHistory({ buId: '0000000000000000000000ff', fiscalYear: 2027 })
+    expect(real).toEqual(ghost)
+    expect(real).toMatchObject({ ok: false, code: 'forbidden' })
+  })
+
+  it('meta com valor em float → validation_error com campo', async () => {
+    const { mine } = await world('general_director')
+    const input = goalInput(mine, 2027)
+    input.revenue[2] = 0.5
+    expect(await bus.saveGoalPlan(input)).toMatchObject({ ok: false, code: 'validation_error', fieldErrors: { 'revenue.2': expect.any(String) } })
+  })
+})

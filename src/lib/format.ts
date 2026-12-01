@@ -13,3 +13,6 @@ const date = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', mo
 
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso))
 export const formatDate = (iso: string) => date.format(new Date(iso))
+
+/** Dinheiro e percentuais: delegam ao domínio (ADR-003) — formatação só na borda da UI. */
+export { formatAmount, formatBRL, formatBp } from '@/domain/money'

@@ -29,6 +29,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.reactivate': 'Reativou acesso',
   'seed.business_unit': 'Criou BU (carga inicial)',
   'seed.user_profile': 'Convidou usuário (carga inicial)',
+  'business_unit.create': 'Cadastrou BU',
+  'business_unit.update': 'Alterou BU',
+  'business_unit.archive': 'Arquivou BU',
+  'goal_plan.save': 'Salvou metas',
+  'goal_plan.copy_year': 'Criou metas do ano a partir do anterior',
 }
 
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
@@ -38,4 +43,12 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   status: 'Status',
   name: 'Nome',
   sessionsRevoked: 'Sessões encerradas',
+  slug: 'Identificador',
+  directorProfileId: 'Diretor responsável',
+  archived: 'Arquivada',
+  fiscalYear: 'Ano fiscal',
+  revision: 'Revisão',
+  annualRevenue: 'Receita anual (sem imposto)',
+  marginTargetBp: 'Meta de margem (bp)',
+  copiedFrom: 'Copiado de',
 }

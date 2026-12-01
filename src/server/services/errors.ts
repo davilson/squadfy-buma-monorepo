@@ -33,7 +33,14 @@ export const ERROR_MESSAGES: Record<DomainErrorCode | 'internal_error', string> 
 
 export type ActionResult<T = void> =
   | { ok: true; data: T }
-  | { ok: false; code: DomainErrorCode | 'internal_error'; message: string; fieldErrors?: Record<string, string> }
+  | {
+      ok: false
+      code: DomainErrorCode | 'internal_error'
+      message: string
+      fieldErrors?: Record<string, string>
+      /** Só para `conflict`: quem salvou a revisão atual e quando (nada sensível). */
+      details?: { savedBy: string | null; savedAt: string }
+    }
 
 /** Converte qualquer erro em resposta segura: nunca vaza mensagem interna nem dado sensível. */
 export function toActionError(error: unknown, requestId?: string): Extract<ActionResult, { ok: false }> {
@@ -43,6 +50,11 @@ export function toActionError(error: unknown, requestId?: string): Extract<Actio
     return { ok: false, code: 'validation_error', message: ERROR_MESSAGES.validation_error, fieldErrors }
   }
   if (isDomainError(error)) {
+    const d = error.details
+    if (error.code === 'conflict' && d && typeof d.savedAt === 'string') {
+      const savedBy = typeof d.savedBy === 'string' ? d.savedBy : null
+      return { ok: false, code: error.code, message: ERROR_MESSAGES.conflict, details: { savedBy, savedAt: d.savedAt } }
+    }
     return { ok: false, code: error.code, message: ERROR_MESSAGES[error.code] }
   }
   log.error({ err: error, requestId }, 'unexpected error in action')

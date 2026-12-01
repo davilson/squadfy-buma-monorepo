@@ -29,6 +29,8 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'mcp.connect': 'self',
     'users.manage': 'all',
     'audit.view': 'all',
+    'registry.view': 'all',
+    'registry.edit': 'all',
   },
   bu_director: {
     'dashboard.view': 'own_bu',
@@ -41,6 +43,8 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'mcp.connect': 'self',
     'users.manage': 'none',
     'audit.view': 'own_bu',
+    'registry.view': 'own_bu',
+    'registry.edit': 'own_bu',
   },
   manager: {
     'dashboard.view': 'own_bu',
@@ -53,6 +57,8 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'mcp.connect': 'self',
     'users.manage': 'none',
     'audit.view': 'none',
+    'registry.view': 'own_bu',
+    'registry.edit': 'none',
   },
   viewer: {
     'dashboard.view': 'own_bu',
@@ -65,6 +71,8 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'mcp.connect': 'none',
     'users.manage': 'none',
     'audit.view': 'none',
+    'registry.view': 'none',
+    'registry.edit': 'none',
   },
 }
 

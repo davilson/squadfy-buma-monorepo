@@ -1,6 +1,19 @@
 import 'server-only'
-import { Schema } from 'mongoose'
+import { Schema, type Types } from 'mongoose'
 import { MAX_FISCAL_YEAR, MIN_FISCAL_YEAR } from '@/domain/fiscal/fiscal-year'
+
+/** Campos do plugin presentes em todo documento de grade anual. */
+export interface YearPlanDocBase {
+  _id: Types.ObjectId
+  fiscalYear: number
+  revision: number
+  isCurrent: boolean
+  supersededAt: Date | null
+  reason: string | null
+  createdBy: Types.ObjectId | null
+  origin: 'screen' | 'agent' | 'system'
+  createdAt: Date
+}
 
 /**
  * Grade anual versionada por revisão (ADR-008, emenda 01/12/2026):
@@ -18,6 +31,7 @@ export function yearPlanPlugin(schema: Schema, opts: { collection: string; entit
     supersededAt: { type: Date, default: null },
     reason: { type: String, default: null, trim: true, maxlength: 500 },
     createdBy: { type: Schema.Types.ObjectId, default: null },
+    origin: { type: String, enum: ['screen', 'agent', 'system'], required: true, default: 'screen' },
   })
   schema.set('timestamps', { createdAt: true, updatedAt: false })
   schema.set('versionKey', false)
