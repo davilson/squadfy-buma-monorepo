@@ -86,9 +86,11 @@ export function GridActionBar({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2" aria-live="polite">
         <div className="flex flex-wrap items-center gap-3">
-          <StatusBadge tone="info">
-            {plural(changedCount, 'célula alterada', 'células alteradas')}
-          </StatusBadge>
+          {changedCount > 0 ? (
+            <StatusBadge tone="info">
+              {plural(changedCount, 'célula alterada', 'células alteradas')}
+            </StatusBadge>
+          ) : null}
           {errors.length > 0 ? (
             <span className="text-sm text-status-crit-foreground">
               {plural(errors.length, 'célula com valor inválido', 'células com valor inválido')}

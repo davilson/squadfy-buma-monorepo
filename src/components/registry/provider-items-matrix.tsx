@@ -151,7 +151,7 @@ export function ProviderItemsMatrix({
           tabIndex={0}
           role="region"
           aria-label={`Ferramentas e benefícios de ${year}, role horizontalmente`}
-          className="registry-scroll overflow-x-auto rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="registry-scroll relative overflow-x-auto rounded-xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           style={{ scrollPaddingLeft: 240, scrollPaddingRight: 120 }}
         >
           <table className="w-max border-collapse text-sm tabular-nums">

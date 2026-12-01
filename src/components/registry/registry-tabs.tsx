@@ -51,7 +51,7 @@ export function RegistryHeader({
 
   return (
     <div className="mb-8 flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex min-h-16 flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-caption text-muted-foreground">{context}</p>
           <h1 className="text-page-title">Cadastros e metas</h1>
