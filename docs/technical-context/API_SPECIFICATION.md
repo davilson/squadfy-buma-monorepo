@@ -10,7 +10,7 @@ O sistema não expõe API REST pública. Há três superfícies, e todas passam 
 
 | Superfície | Mecanismo |
 |---|---|
-| UI | Sessão Better Auth (cookie httpOnly), login Google Workspace + 2FA TOTP |
+| UI | Sessão Better Auth (cookie httpOnly), login Google Workspace (sem 2FA) |
 | MCP | Bearer token OAuth 2.1 emitido pelo Better Auth (PKCE, registro dinâmico de cliente); metadados em `/.well-known/oauth-protected-resource` |
 | Jobs | Segredo compartilhado com EventBridge (header assinado) + allowlist |
 
@@ -20,7 +20,7 @@ Em todas, o servidor resolve um `Actor { userId, role, buIds, origin, mcpClient?
 
 | Rota | Método | Descrição |
 |---|---|---|
-| `/api/auth/[...all]` | * | Better Auth (login, 2FA, sessões, OAuth provider) |
+| `/api/auth/[...all]` | * | Better Auth (login, sessões, OAuth provider) |
 | `/api/mcp` | POST | Servidor MCP (Streamable HTTP, sem estado) |
 | `/api/jobs/[name]` | POST | Gatilhos agendados (`mark-overdue-installments`, `proposal-expiry`) |
 | `/api/export/[kind]` | GET | Exportações (dashboard, parcelas, proposta, auditoria) com permissão + auditoria |

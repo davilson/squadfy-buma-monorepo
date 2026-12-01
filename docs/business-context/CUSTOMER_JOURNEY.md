@@ -8,7 +8,7 @@ Por ser ferramenta interna, a jornada não passa por aquisição. Ela tem duas p
 
 | Etapa | O que acontece | Gatilho | Marco de sucesso | Risco |
 |---|---|---|---|---|
-| Acesso | Diretoria geral convida o Diretor da BU; login Google Workspace + 2FA | Sistema em produção | Primeiro login | — |
+| Acesso | Diretoria geral convida o Diretor da BU; login Google Workspace | Sistema em produção | Primeiro login | — |
 | Carga de cadastros | Pessoas (salário, benefícios, ferramentas, reajuste), cargos, clientes, ferramentas, tabela de referência | Precisa de custo real para precificar | 100% das pessoas da BU com custo vigente | **Qualidade dos dados**: custo incompleto gera margem errada |
 | Metas 2027 | Diretoria cadastra receita e margem alvo da BU Heineken, com quebra mensal | Início do ano fiscal | Meta 2027 no sistema antes de jan/2027 | — |
 | Migração de carteira | Projetos ativos e parcelas futuras cadastrados; alocações atuais | Dashboard só faz sentido com carteira completa | Carteira e recebíveis batem com a planilha | Dupla manutenção prolongada |

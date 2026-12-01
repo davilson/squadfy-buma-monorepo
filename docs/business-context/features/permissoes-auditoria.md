@@ -22,7 +22,7 @@ Proteger o dado mais sensível do sistema, o **salário individual**, e tornar t
 \* A menos que também seja diretor da BU. Gestor e Leitura ficam fora do MVP.
 
 ## Segurança
-- Login com Google Workspace (SSO) e **2FA obrigatório**. Acesso só por convite da Diretoria geral.
+- Login com Google Workspace (SSO). **Sem 2FA no app** (decisão de 30/11/2026, [emenda da ADR 0005](../../technical-context/adr/0005-better-auth-sso-2fa-oauth.md#emenda-30112026--sem-2fa-no-app)); recomendado ativar a verificação em duas etapas no Workspace. Acesso só por convite da Diretoria geral.
 - Salários e encargos **criptografados em repouso**.
 - Pessoa compartilhada entre BUs: diretor vê o custo rateado, não o salário completo (D9).
 - Backup diário; trilha de exportações de dados.
