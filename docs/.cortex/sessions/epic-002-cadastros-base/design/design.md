@@ -322,10 +322,10 @@ Registrados no Design Context em 01/12/2026 (CHANGELOG 1.1.0–1.3.0):
 
 ## QA de Design
 
-**Status:** reprovado — 6 pendências abertas (1 crítica, 1 relevante, 4 observações)
-**Aprovado em:** pendente
+**Status:** aprovado
+**Aprovado em:** 2026-12-01 (rodada 2)
 **Responsável:** Davilson de Castro (Tech Lead, responsável pelo design)
-**Rodadas realizadas:** 1
+**Rodadas realizadas:** 2
 **QA obrigatório:** sim (só tema escuro)
 
 ### Resultado do QA de Design — rodada 1
@@ -369,3 +369,20 @@ Registrados no Design Context em 01/12/2026 (CHANGELOG 1.1.0–1.3.0):
 - navegação por teclado: coberta pelos E2E, sem revisão visual.
 
 **Status geral:** Reprovado · pendências críticas: 1 · relevantes: 1 · observações: 4
+
+### Resultado do QA de Design — rodada 2
+
+**Data:** 2026-12-01
+**Branch revisada:** `fix/epic-002-qa-rodada-1`
+**Como:** mesmo setup local da rodada 1, com capturas em 1440×900 e 1280×800 e medições no navegador.
+
+| # | Pendência da rodada 1 | Resultado |
+|---|---|---|
+| 1 | Página rolando na horizontal (T1, T5) | ✓ Os contêineres de scroll estão posicionados. A largura da página é igual à da janela, inclusive com a grade rolada até dezembro. Coberto por E2E. |
+| 2 | Valores dos KpiCards quebrando linha (T3) | ✓ O valor fica numa linha só. A fonte reduz apenas quando o valor não cabe, com máximo de 32px. Coberto por E2E. |
+| 3 | "0 células alteradas" | ✓ O contador só aparece com 1 ou mais alterações. |
+| 4 | "Nova BU" visível em edição (T7) | ✓ O botão some com as metas em edição. |
+| 5 | Texto do CNPJ vermelho | ✓ O texto do Input fica em `--foreground`; o erro aparece na borda e na mensagem. |
+| 6 | Título deslocando entre abas | ✓ Altura fixa no cabeçalho; o título fica em y=56 com e sem o Select de ano. |
+
+**Status geral:** Aprovado · nenhuma pendência aberta. O axe segue não verificado (o pacote não está instalado).

@@ -37,13 +37,13 @@
       "pmApprovedAt": "2026-12-01T09:23:24-03:00",
       "devNotified": false,
       "devNotifiedAt": null,
-      "implementation": "ready-for-qa"
+      "implementation": "qa-approved"
     },
     "qa": {
       "status": "done",
-      "completedAt": "2026-12-01T15:30:00-03:00",
-      "result": "reprovado",
-      "rounds": 1
+      "completedAt": "2026-12-01T16:30:00-03:00",
+      "result": "aprovado",
+      "rounds": 2
     },
     "iterate": {
       "status": "pending",
