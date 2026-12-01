@@ -18,6 +18,13 @@ export interface RegistryTabDef {
  * Itens de custo · Clientes · BUs e metas). Só entram as já entregues (regra 15 do epic-001).
  */
 export const REGISTRY_TABS: readonly RegistryTabDef[] = [
+  {
+    href: '/cadastros/tabela-referencia',
+    label: 'Tabela de referência',
+    yearly: true,
+    scopedByBu: false,
+  },
+  { href: '/cadastros/cargos', label: 'Cargos', yearly: false, scopedByBu: false },
   { href: '/cadastros/bus', label: 'BUs e metas', yearly: true, scopedByBu: true },
 ]
 

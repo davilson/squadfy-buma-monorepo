@@ -8,7 +8,7 @@ test.describe('Usuários e acessos', () => {
 
     await page.goto('/')
     // Primeiro item da navegação (ordem do protótipo): Cadastros e metas.
-    await expect(page).toHaveURL(/\/cadastros\/bus$/)
+    await expect(page).toHaveURL(/\/cadastros\/tabela-referencia$/)
     await page.getByRole('link', { name: 'Usuários e acessos' }).click()
     await expect(page.getByRole('heading', { name: 'Usuários e acessos' })).toBeVisible()
 

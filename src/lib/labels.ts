@@ -1,5 +1,6 @@
 import type { Role } from '@/domain/access/roles'
 import type { ProfileStatus } from '@/domain/access/profile'
+import type { PositionLevel } from '@/domain/registry/positions'
 
 /** Textos de interface (pt-BR). Código em inglês; o usuário vê só estes rótulos. */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -34,6 +35,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'business_unit.archive': 'Arquivou BU',
   'goal_plan.save': 'Salvou metas',
   'goal_plan.copy_year': 'Criou metas do ano a partir do anterior',
+  'position.create': 'Cadastrou cargo',
+  'position.update': 'Alterou cargo',
+  'position.archive': 'Arquivou cargo',
+  'reference_price.save': 'Salvou tabela de referência',
+  'reference_price.copy_year': 'Criou tabela de referência do ano a partir do anterior',
 }
 
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
@@ -51,4 +57,10 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   annualRevenue: 'Receita anual (sem imposto)',
   marginTargetBp: 'Meta de margem (bp)',
   copiedFrom: 'Copiado de',
+}
+
+export const POSITION_LEVEL_LABELS: Record<PositionLevel, string> = {
+  junior: 'Júnior',
+  mid: 'Pleno',
+  senior: 'Sênior',
 }

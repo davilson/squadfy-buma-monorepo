@@ -1,7 +1,7 @@
 import 'server-only'
 
 /** Chaves cujo valor nunca sai do servidor: nem em audit_events nem em log (regra crítica 4). */
-const SENSITIVE_KEY = /salary|benefit|costterm|encargo|authorization|cookie|token|secret|password/i
+const SENSITIVE_KEY = /salary|contract|benefit|costterm|encargo|authorization|cookie|token|secret|password/i
 
 export const REDACTED = '[redacted]'
 

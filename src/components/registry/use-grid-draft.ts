@@ -32,7 +32,11 @@ function cellError(text: string, label: string, month: number, year: number): st
  * Rascunho da grade em modo edição (texto por célula). Parse e validação usam o domínio
  * (`parseBRL`), nunca uma regra paralela. Valores só saem daqui como centavos inteiros.
  */
-export function useGridDraft(rows: readonly DraftRow[], year: number) {
+export function useGridDraft(
+  rows: readonly DraftRow[],
+  year: number,
+  opts: { allowEmptyRows?: boolean } = {},
+) {
   const initial = useMemo(
     () => Object.fromEntries(rows.map((r) => [r.id, r.values.map(toText)])),
     [rows],
@@ -102,14 +106,15 @@ export function useGridDraft(rows: readonly DraftRow[], year: number) {
     for (const row of rows) {
       const texts = cells[row.id] ?? []
       parsed[row.id] = texts.map((t) => parseBRL(t))
+      const emptyRow = opts.allowEmptyRows === true && texts.every((t) => t.trim() === '')
       texts.forEach((text, m) => {
         if (text !== (initial[row.id]?.[m] ?? '')) changed.add(`${row.id}:${m}`)
-        const message = cellError(text, row.label, m, year)
+        const message = emptyRow ? null : cellError(text, row.label, m, year)
         if (message) errors.push({ rowId: row.id, month: m, message })
       })
     }
     return { errors, changed, parsed }
-  }, [cells, initial, rows, year])
+  }, [cells, initial, rows, year, opts.allowEmptyRows])
 
   return {
     cells,
@@ -126,6 +131,8 @@ export function useGridDraft(rows: readonly DraftRow[], year: number) {
       state.errors.find((e) => e.rowId === rowId && e.month === month)?.message ?? null,
     /** Valores em centavos de uma linha; `null` em célula inválida. */
     valuesOf: (rowId: string) => state.parsed[rowId] ?? [],
+    /** Linhas totalmente vazias (sem valor em nenhum mês). */
+    isEmptyRow: (rowId: string) => (cells[rowId] ?? []).every((t) => t.trim() === ''),
     /** Todas as linhas válidas como centavos (só chamar sem erros). */
     toCents: (): Record<string, number[]> =>
       Object.fromEntries(Object.entries(state.parsed).map(([id, v]) => [id, v.map((x) => x ?? 0)])),

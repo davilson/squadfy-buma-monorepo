@@ -15,6 +15,8 @@ vi.mock('@/server/auth/get-actor', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 const bus = await import('@/app/(app)/cadastros/bus/actions')
+const cargos = await import('@/app/(app)/cadastros/cargos/actions')
+const ref = await import('@/app/(app)/cadastros/tabela-referencia/actions')
 
 beforeEach(async () => {
   await resetDb()
@@ -79,4 +81,25 @@ describe('Server Actions de BUs e metas × perfil', () => {
     input.revenue[2] = 0.5
     expect(await bus.saveGoalPlan(input)).toMatchObject({ ok: false, code: 'validation_error', fieldErrors: { 'revenue.2': expect.any(String) } })
   })
+})
+
+/** Tabela de referência: só Diretoria geral (pricing.edit). Cargos: Diretoria geral e Diretor da BU (registry.edit). */
+describe('Server Actions de cargos e tabela de referência × perfil', () => {
+  const EXPECT: Record<Role, { cargo: boolean; ref: boolean }> = {
+    general_director: { cargo: true, ref: true },
+    bu_director: { cargo: true, ref: false },
+    manager: { cargo: false, ref: false },
+    viewer: { cargo: false, ref: false },
+  }
+  for (const role of ROLES) {
+    it(`${role} · createPosition → ${EXPECT[role].cargo ? 'permitido' : 'forbidden'}; saveReferenceTable → ${EXPECT[role].ref ? 'permitido' : 'forbidden'}`, async () => {
+      await world(role)
+      const created = await cargos.createPosition({ name: 'Dev', level: 'mid' })
+      expect(created.ok).toBe(EXPECT[role].cargo)
+      if (!created.ok) expect(created.code).toBe('forbidden')
+      const saved = await ref.saveReferenceTable({ fiscalYear: 2027, expectedRevision: 0, lines: [] })
+      expect(saved.ok).toBe(EXPECT[role].ref)
+      if (!saved.ok) expect(saved.code).toBe('forbidden')
+    })
+  }
 })

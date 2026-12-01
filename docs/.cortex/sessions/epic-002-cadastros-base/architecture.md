@@ -67,7 +67,7 @@ Toda grade anual é um documento por **(entidade, ano fiscal, revisão)**:
 | Coleção | Entidade | Payload |
 |---|---|---|
 | `bu_goal_plans` | `buId` | `revenue: Cents[12]`, `marginTargetBp`, `thresholds` |
-| `reference_price_plans` | `positionId` | `monthly: Cents[12]` |
+| `reference_price_plans` | `tableId` (constante: tabela global única) | `lines: { positionId, monthly: Cents[12] }[]`, `copiedFrom?: { year, adjustBp }` — **revisão da tabela inteira** (ajuste de 01/12/2026, ver Trade-offs 7) |
 | `cost_item_price_plans` | `costItemId` | `monthly: Cents[12]` (por pessoa) |
 | `provider_plans` | `providerId` (+ `buId` copiado) | `contract: Cents[12]`, `items: CostItemId[][12]` |
 
@@ -250,6 +250,12 @@ Cadastros simples (com `version`, `archivedAt` e `basePlugin` do epic-001):
    - **Custo:** a migração para dado real fica bloqueada pela ADR-011, que precisa ser aceita até meados de dezembro para cumprir janeiro/2027.
    - **Alternativa recomendada e não escolhida:** criptografia na aplicação + AWS KMS neste épico.
 6. **Custo diluído (anual ÷ 12) em vez de caixa:** mantém a paridade com a planilha e não pune dezembro em propostas. A visão de caixa pode ser derivada do mesmo plano depois.
+
+7. **Tabela de referência com revisão da tabela inteira (ajuste de 01/12/2026, Execution → opção A):**
+   - **Antes:** uma revisão por cargo (`positionId`).
+   - **Agora:** um documento por ano com todas as linhas; cada salvamento da grade é uma revisão.
+   - **Por que:** o design aprovado (GATE-D) mostra "Revisão 4" no topo da aba, histórico da grade e "Salvar revisão 5 · N células em M cargos". Com revisão por cargo isso não existe.
+   - **Custo:** o histórico de um cargo isolado sai da comparação entre revisões da tabela (aceitável: dezenas de linhas).
 
 ## Verificação de Consistência
 - Os itens 1 a 14 do escopo do `context.md` têm arquivos aqui:

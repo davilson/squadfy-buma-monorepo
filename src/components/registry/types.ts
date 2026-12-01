@@ -58,3 +58,36 @@ export interface Option {
   id: string
   name: string
 }
+
+export type PositionLevel = 'junior' | 'mid' | 'senior'
+
+export interface PositionRow {
+  id: string
+  name: string
+  level: PositionLevel
+  activeProviders: number
+  archived: boolean
+  version: number
+}
+
+export interface ReferenceRow {
+  positionId: string
+  name: string
+  level: PositionLevel
+  archived: boolean
+  monthly: number[] | null
+}
+
+export interface ReferenceTableView {
+  fiscalYear: number
+  meta: RevisionMeta | null
+  rows: ReferenceRow[]
+  years: number[]
+  hasPositions: boolean
+  copiedFrom: { year: number; adjustBp: number | null } | null
+  canEdit: boolean
+}
+
+export interface ReferenceRevisionPayload {
+  lines: { positionId: string; label: string; monthly: number[] }[]
+}

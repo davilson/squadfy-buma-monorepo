@@ -29,12 +29,16 @@ Extras: `src/components/registry/{use-grid-draft,grid-action-bar,unsaved-changes
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (294, inclui domínio adiantado das fases 3–4) · e2e ✓ (12) · design compliance: 2 bloqueantes + 14 ajustes corrigidos
 
-## FASE 3 — Cargos e tabela de referência [Não Iniciada ⏳]
+## FASE 3 — Cargos e tabela de referência [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/domain/reference/reference-price.ts`, `src/domain/reference/reference-price.test.ts`, `src/server/db/models/position.ts`, `src/server/db/models/reference-price-plan.ts`, `src/server/repositories/positions.ts`, `src/server/repositories/reference-prices.ts`, `src/server/services/positions.ts`, `src/server/services/reference-prices.ts`, `src/server/services/dto/position.ts`, `src/server/services/dto/reference-price.ts`, `src/app/(app)/cadastros/cargos/page.tsx`, `src/app/(app)/cadastros/cargos/actions.ts`, `src/app/(app)/cadastros/tabela-referencia/page.tsx`, `src/app/(app)/cadastros/tabela-referencia/actions.ts`, `src/components/registry/positions-table.tsx`, `src/components/registry/position-dialog.tsx`, `src/components/registry/reference-price-grid.tsx`, `tests/integration/positions.service.test.ts`, `tests/integration/reference-prices.service.test.ts`
 
 - Margem implícita entra na Fase 4 (depende do custo dos prestadores); aqui a coluna fica fora do DTO.
+
+Extras: `src/domain/registry/positions.ts`, `src/domain/cost/constants.ts`, loading.tsx das abas. Backend da Fase 4 adiantado e compilando (models `cost-item`, `cost-item-price-plan`, `provider-plan`; repos `cost-items`, `provider-plans`, `providers` completo; `services/cost-items.ts`; `dto/provider.ts`; `contract` no redact) — testes entram na Fase 4.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (306) · e2e ✓ (14) · design compliance: sem bloqueantes, 4 ajustes corrigidos
 
 ## FASE 4 — Itens de custo, prestadores e custo [Não Iniciada ⏳]
 > Agents: nenhum · Skill: nenhuma
@@ -66,3 +70,12 @@ Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `sr
 - Conflito de revisão devolve `details { savedBy, savedAt }` (só nesse código) para a mensagem "alterada por Ana S. às 10:14".
 - Limites do semáforo padrão (35/30, 80/70, 90/75, R$ 50 mil/200 mil) só pré-preenchem um ano sem metas; o usuário confirma ao salvar.
 - `@axe-core/playwright` não está instalado (epic-001 também não usou): decidir na Fase 5.
+### Fase 3
+- **INCONSISTÊNCIA resolvida (opção A, decisão do usuário 01/12/2026):** tabela de referência com revisão da TABELA inteira (`tableId` constante, `lines[]`), não por cargo — bate com o design ("Revisão 4", "Salvar revisão 5"). architecture.md ajustado (Trade-offs 7).
+- Unicidade de cargo + nível: índice parcial com `archivedAt: { $type: 'null' }` (aceito pelo MongoDB; `campo: null` não é). Chave normalizada sem acento/caixa.
+- Linha inteira vazia na grade = cargo sem preço de referência no ano (`useGridDraft({ allowEmptyRows })`); texto de ajuda novo a registrar no design.md (O5).
+- `averageCosts` tri-estado: objeto (custos visíveis) · `null` (sem permissão: texto de permissão) · `undefined` (ainda não disponível).
+- Callout "N criado a partir de N−1 com reajuste de X%" aparece na página do ANO CRIADO (design dizia "ano seguinte"); compliance aceitou — registrar no design.md (O1), com o texto "sem reajuste".
+- Caption novo em T4 sem permissão: "Somente a Diretoria geral e o Diretor da BU editam cargos." — registrar no design.md (A3).
+- Bug de processo: um replace em Python falhou em silêncio porque o Prettier já tinha reformatado o trecho; o E2E pegou (aba ausente). Daqui em diante, toda substituição com assert.
+- Pendentes para a Fase 4 (compliance O3): MarginBadge (hoje StatusBadge com tom) e limite de 35% vindo do DTO.

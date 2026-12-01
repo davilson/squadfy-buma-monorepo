@@ -68,3 +68,55 @@ test.describe('Cadastros · BUs e metas', () => {
     expect(response?.status()).toBe(404)
   })
 })
+
+test.describe('Cadastros · Cargos e Tabela de referência', () => {
+  test('Diretoria geral cadastra cargos, preenche a tabela 2027 e salva com confirmação de impacto', async ({ page, e2e }) => {
+    await e2e.person({ email: 'dg@squadfy.com.br', name: 'Dora Geral', role: 'general_director', login: true })
+
+    // Cargos
+    await page.goto('/cadastros/cargos')
+    await page.getByRole('button', { name: 'Novo cargo' }).click()
+    let dialog = page.getByRole('dialog', { name: 'Novo cargo' })
+    await dialog.getByLabel('Cargo').fill('Dev')
+    await dialog.getByRole('button', { name: 'Cadastrar cargo' }).click()
+    await expect(page.getByText('Cargo cadastrado.')).toBeVisible()
+    await page.getByRole('button', { name: 'Novo cargo' }).click()
+    dialog = page.getByRole('dialog', { name: 'Novo cargo' })
+    await dialog.getByLabel('Cargo').fill('dev')
+    await dialog.getByRole('button', { name: 'Cadastrar cargo' }).click()
+    await expect(dialog.getByText('Já existe dev · Pleno. Escolha outro nível ou edite o cargo existente.')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+
+    // Tabela de referência: ano vazio → Preencher grade
+    await page.getByRole('link', { name: 'Tabela de referência' }).click()
+    await page.getByRole('combobox', { name: 'Ano fiscal' }).click()
+    await page.getByRole('option', { name: '2027' }).click()
+    await expect(page.getByText('Nenhum preço de referência para 2027')).toBeVisible()
+    await page.getByRole('button', { name: 'Preencher grade' }).click()
+    const jan = page.getByLabel('Dev, janeiro de 2027, em reais')
+    await expect(jan).toBeFocused()
+    await jan.fill('24.000,00')
+    await jan.press('Control+Shift+ArrowRight')
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    const confirm = page.getByRole('alertdialog')
+    await expect(confirm).toContainText('passa a valer com 12 células alteradas em 1 cargo. Propostas já enviadas mantêm os valores congelados.')
+    await confirm.getByRole('button', { name: 'Salvar revisão 1' }).click()
+    await expect(page.getByText('Grade salva · revisão 1.')).toBeVisible()
+
+    // Resumo do mês: preço/hora = mês ÷ 160
+    await page.getByRole('tab', { name: 'Resumo do mês' }).click()
+    const row = page.getByRole('row', { name: /Dev/ })
+    await expect(row).toContainText('R$ 150,00')
+    await expect(row).toContainText('R$ 24.000,00')
+    await expect(page.getByText(/Revisão 1 · Dora Geral/)).toBeVisible()
+  })
+
+  test('Diretor da BU vê a tabela sem editar', async ({ page, e2e }) => {
+    const heineken = await e2e.bu('Heineken')
+    await e2e.person({ email: 'bud@squadfy.com.br', name: 'Bia', role: 'bu_director', buIds: [heineken], login: true })
+    await page.goto('/cadastros/cargos')
+    await expect(page.getByRole('button', { name: 'Novo cargo' })).toBeVisible()
+    await page.getByRole('link', { name: 'Tabela de referência' }).click()
+    await expect(page.getByText('Nenhum cargo cadastrado')).toBeVisible()
+  })
+})
