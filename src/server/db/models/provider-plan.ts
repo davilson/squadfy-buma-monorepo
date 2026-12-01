@@ -26,5 +26,8 @@ export type ProviderPlanDoc = YearPlanDocBase & {
 }
 
 export function providerPlanModel(conn: Connection): Model<ProviderPlanDoc> {
-  return (conn.models.ProviderPlan as Model<ProviderPlanDoc> | undefined) ?? conn.model<ProviderPlanDoc>('ProviderPlan', schema)
+  return (
+    (conn.models.ProviderPlan as Model<ProviderPlanDoc> | undefined) ??
+    conn.model<ProviderPlanDoc>('ProviderPlan', schema)
+  )
 }

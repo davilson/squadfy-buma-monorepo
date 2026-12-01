@@ -7,7 +7,7 @@ export type ActionResponse<T = unknown> =
       code: string
       message: string
       fieldErrors?: Record<string, string>
-      details?: { savedBy: string | null; savedAt: string }
+      details?: { savedBy: string | null; savedAt: string } | { clientName: string }
     }
 
 export type RevisionOrigin = 'screen' | 'agent' | 'system'
@@ -86,8 +86,121 @@ export interface ReferenceTableView {
   hasPositions: boolean
   copiedFrom: { year: number; adjustBp: number | null } | null
   canEdit: boolean
+  lowMarginBp: number
 }
 
 export interface ReferenceRevisionPayload {
   lines: { positionId: string; label: string; monthly: number[] }[]
+}
+
+export type CostItemType = 'tool' | 'benefit'
+
+export interface CostItemRow {
+  id: string
+  name: string
+  type: CostItemType
+  vendor: string | null
+  notes: string | null
+  archived: boolean
+  version: number
+  monthly: number[] | null
+  meta: RevisionMeta | null
+}
+
+export interface CostItemsView {
+  fiscalYear: number
+  items: CostItemRow[]
+  years: number[]
+  canEdit: boolean
+}
+
+export type ProviderStatus = 'active' | 'hiring' | 'offboarded'
+
+export interface ProviderCost {
+  contractAnnual: number
+  contractWithThirteenth: number
+  thirteenth: number
+  itemsAnnual: number
+  annual: number
+  monthly: number
+  hourly: number
+}
+
+export interface ProviderSummary {
+  id: string
+  name: string
+  email: string | null
+  positionId: string
+  positionName: string
+  level: PositionLevel | null
+  buId: string
+  buName: string
+  status: ProviderStatus
+  startDate: string | null
+  endDate: string | null
+  version: number
+  hasPlan: boolean
+  cost?: ProviderCost
+}
+
+export interface ProviderList {
+  providers: ProviderSummary[]
+  totalMonthly: number | null
+  totalCount: number
+  showBu: boolean
+  canEdit: boolean
+  canSeeCosts: boolean
+}
+
+export interface ProviderFormOptions {
+  positions: Option[]
+  businessUnits: Option[]
+}
+
+export interface CatalogItem {
+  id: string
+  name: string
+  type: CostItemType
+  archivedAt: string | null
+  monthly: (number | null)[]
+}
+
+export interface ProviderDetail {
+  provider: ProviderSummary
+  fiscalYear: number
+  plan: { meta: RevisionMeta; contract?: number[]; items: string[][] } | null
+  cost?: ProviderCost
+  catalog: CatalogItem[]
+  disabledMonths: boolean[]
+  years: number[]
+  canEdit: boolean
+  canSeeContract: boolean
+  canCopy: boolean
+}
+
+export interface ProviderInputValues {
+  name: string
+  email: string | null
+  positionId: string
+  buId: string
+  status: ProviderStatus
+  startDate: string | null
+  endDate: string | null
+}
+
+export interface ClientContact {
+  name: string
+  email: string | null
+  phone: string | null
+  role: string | null
+}
+
+export interface ClientRow {
+  id: string
+  name: string
+  legalName: string
+  cnpj: string
+  contacts: ClientContact[]
+  archived: boolean
+  version: number
 }

@@ -1,7 +1,11 @@
 import 'server-only'
 import type { QueryFilter } from 'mongoose'
 import { getConnection } from '@/server/db/connection'
-import { auditEventModel, type AuditEventDoc, type AuditOrigin } from '@/server/db/models/audit-event'
+import {
+  auditEventModel,
+  type AuditEventDoc,
+  type AuditOrigin,
+} from '@/server/db/models/audit-event'
 import type { DbSession } from '@/server/db/transaction'
 import { toObjectId } from './errors'
 
@@ -87,11 +91,19 @@ export const auditEventsRepo = {
     const and: QueryFilter<AuditEventDoc>[] = []
     if (query.origin) and.push({ origin: query.origin })
     if (query.from || query.to) {
-      and.push({ at: { ...(query.from ? { $gte: query.from } : {}), ...(query.to ? { $lte: query.to } : {}) } })
+      and.push({
+        at: {
+          ...(query.from ? { $gte: query.from } : {}),
+          ...(query.to ? { $lte: query.to } : {}),
+        },
+      })
     }
     if (query.scope) {
       and.push({
-        $or: [{ buIds: { $in: query.scope.buIds.map(toObjectId) } }, { actorId: toObjectId(query.scope.actorId) }],
+        $or: [
+          { buIds: { $in: query.scope.buIds.map(toObjectId) } },
+          { actorId: toObjectId(query.scope.actorId) },
+        ],
       })
     }
     const cursor = query.cursor ? decodeCursor(query.cursor) : null

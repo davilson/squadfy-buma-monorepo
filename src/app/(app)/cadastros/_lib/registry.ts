@@ -24,7 +24,10 @@ export const REGISTRY_TABS: readonly RegistryTabDef[] = [
     yearly: true,
     scopedByBu: false,
   },
+  { href: '/cadastros/prestadores', label: 'Prestadores', yearly: true, scopedByBu: true },
   { href: '/cadastros/cargos', label: 'Cargos', yearly: false, scopedByBu: false },
+  { href: '/cadastros/itens', label: 'Itens de custo', yearly: true, scopedByBu: false },
+  { href: '/cadastros/clientes', label: 'Clientes', yearly: false, scopedByBu: false },
   { href: '/cadastros/bus', label: 'BUs e metas', yearly: true, scopedByBu: true },
 ]
 

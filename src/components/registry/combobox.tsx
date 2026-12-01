@@ -27,6 +27,7 @@ export function Combobox({
   noneLabel,
   invalid,
   describedBy,
+  ariaLabel,
   className,
 }: {
   id?: string
@@ -40,6 +41,8 @@ export function Combobox({
   noneLabel?: string
   invalid?: boolean
   describedBy?: string
+  /** Nome acessível quando não há <label> ligado pelo id. */
+  ariaLabel?: string
   className?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -55,6 +58,7 @@ export function Combobox({
           aria-expanded={open}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          aria-label={ariaLabel}
           className={cn(
             'w-full justify-between font-normal',
             !selected && 'text-muted-foreground',

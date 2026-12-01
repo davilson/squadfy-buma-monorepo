@@ -1,7 +1,14 @@
 import 'server-only'
 import { BLOCKING_STATUSES, type ProviderStatus } from '@/domain/registry/provider-status'
 import { DomainError } from '@/domain/shared/errors'
-import { asBusinessUnitId, asPositionId, asProviderId, type BusinessUnitId, type PositionId, type ProviderId } from '@/domain/shared/ids'
+import {
+  asBusinessUnitId,
+  asPositionId,
+  asProviderId,
+  type BusinessUnitId,
+  type PositionId,
+  type ProviderId,
+} from '@/domain/shared/ids'
 import { getConnection } from '@/server/db/connection'
 import { providerModel, type ProviderDoc } from '@/server/db/models/provider'
 import type { DbSession } from '@/server/db/transaction'
@@ -66,19 +73,28 @@ async function countBy(field: '$buId' | '$positionId', opts: Opts): Promise<Map<
 
 export const providersRepo = {
   /** Prestadores das BUs informadas (null = todas), por nome. */
-  async list(filter: { buIds: readonly string[] | null; statuses?: readonly ProviderStatus[] }, opts: Opts = {}): Promise<Provider[]> {
+  async list(
+    filter: { buIds: readonly string[] | null; statuses?: readonly ProviderStatus[] },
+    opts: Opts = {},
+  ): Promise<Provider[]> {
     if (filter.buIds && filter.buIds.length === 0) return []
     const M = await model()
     const q: Record<string, unknown> = { archivedAt: null }
     if (filter.buIds) q.buId = { $in: filter.buIds.map(toObjectId) }
     if (filter.statuses) q.status = { $in: filter.statuses }
-    const docs = await M.find(q).sort({ name: 1 }).collation({ locale: 'pt' }).session(opts.session ?? null).lean<ProviderDoc[]>()
+    const docs = await M.find(q)
+      .sort({ name: 1 })
+      .collation({ locale: 'pt' })
+      .session(opts.session ?? null)
+      .lean<ProviderDoc[]>()
     return docs.map(toDomain)
   },
 
   async findById(id: string, opts: Opts = {}): Promise<Provider | null> {
     const M = await model()
-    const doc = await M.findOne({ _id: toObjectId(id), archivedAt: null }).session(opts.session ?? null).lean<ProviderDoc>()
+    const doc = await M.findOne({ _id: toObjectId(id), archivedAt: null })
+      .session(opts.session ?? null)
+      .lean<ProviderDoc>()
     return doc ? toDomain(doc) : null
   },
 
@@ -89,7 +105,12 @@ export const providersRepo = {
     return toDomain(doc.toObject() as ProviderDoc)
   },
 
-  async update(id: string, expectedVersion: number, changes: Partial<ProviderInput>, opts: Opts = {}): Promise<Provider> {
+  async update(
+    id: string,
+    expectedVersion: number,
+    changes: Partial<ProviderInput>,
+    opts: Opts = {},
+  ): Promise<Provider> {
     const M = await model()
     const doc = await M.findOneAndUpdate(
       { _id: toObjectId(id), version: expectedVersion },
@@ -104,7 +125,10 @@ export const providersRepo = {
   },
 
   /** Prestadores `active`/`hiring` que bloqueiam arquivar a BU ou o cargo (regra 20). */
-  async countBlocking(filter: { buId?: string; positionId?: string }, opts: Opts = {}): Promise<number> {
+  async countBlocking(
+    filter: { buId?: string; positionId?: string },
+    opts: Opts = {},
+  ): Promise<number> {
     const M = await model()
     const q: Record<string, unknown> = { status: { $in: BLOCKING_STATUSES }, archivedAt: null }
     if (filter.buId) q.buId = toObjectId(filter.buId)

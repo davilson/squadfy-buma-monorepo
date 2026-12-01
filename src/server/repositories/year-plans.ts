@@ -54,9 +54,15 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
     payload: cfg.toPayload(doc),
   })
 
-  async function current(entityId: string, year: number, opts: Opts = {}): Promise<YearPlan<P> | null> {
+  async function current(
+    entityId: string,
+    year: number,
+    opts: Opts = {},
+  ): Promise<YearPlan<P> | null> {
     const M = await cfg.model()
-    const doc = await M.findOne(filter({ [cfg.entityField]: toObjectId(entityId), fiscalYear: year, isCurrent: true }))
+    const doc = await M.findOne(
+      filter({ [cfg.entityField]: toObjectId(entityId), fiscalYear: year, isCurrent: true }),
+    )
       .session(opts.session ?? null)
       .lean<Doc>()
     return doc ? toPlan(doc) : null
@@ -96,19 +102,27 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
     current,
 
     /** Revisões vigentes do ano; `entityIds` null = todas as entidades. */
-    async currentMany(year: number, entityIds: readonly string[] | null, opts: Opts = {}): Promise<YearPlan<P>[]> {
+    async currentMany(
+      year: number,
+      entityIds: readonly string[] | null,
+      opts: Opts = {},
+    ): Promise<YearPlan<P>[]> {
       if (entityIds && entityIds.length === 0) return []
       const M = await cfg.model()
       const f: Record<string, unknown> = { fiscalYear: year, isCurrent: true }
       if (entityIds) f[cfg.entityField] = { $in: entityIds.map(toObjectId) }
-      const docs = await M.find(filter(f)).session(opts.session ?? null).lean<Doc[]>()
+      const docs = await M.find(filter(f))
+        .session(opts.session ?? null)
+        .lean<Doc[]>()
       return docs.map(toPlan)
     },
 
     /** Todas as revisões de (entidade, ano), da mais nova para a mais antiga. */
     async history(entityId: string, year: number, opts: Opts = {}): Promise<YearPlan<P>[]> {
       const M = await cfg.model()
-      const docs = await M.find(filter({ [cfg.entityField]: toObjectId(entityId), fiscalYear: year }))
+      const docs = await M.find(
+        filter({ [cfg.entityField]: toObjectId(entityId), fiscalYear: year }),
+      )
         .sort({ revision: -1 })
         .session(opts.session ?? null)
         .lean<Doc[]>()
@@ -120,7 +134,9 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
       const M = await cfg.model()
       const f: Record<string, unknown> = { isCurrent: true }
       if (entityId) f[cfg.entityField] = toObjectId(entityId)
-      const values = (await M.distinct('fiscalYear', filter(f)).session(opts.session ?? null)) as number[]
+      const values = (await M.distinct('fiscalYear', filter(f)).session(
+        opts.session ?? null,
+      )) as number[]
       return values.sort((a, b) => a - b).map(fiscalYear)
     },
 
@@ -137,25 +153,42 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
       opts: { session: DbSession },
     ): Promise<{ before: YearPlan<P> | null; after: YearPlan<P> }> {
       const before = await current(entityId, year, opts)
-      if ((before?.revision ?? 0) !== expectedRevision) throw new DomainError('conflict', 'stale revision')
+      if ((before?.revision ?? 0) !== expectedRevision)
+        throw new DomainError('conflict', 'stale revision')
       if (before) {
         const M = await cfg.model()
         const res = await M.updateOne(filter({ _id: toObjectId(before.id), isCurrent: true }), {
           $set: { isCurrent: false, supersededAt: new Date() },
         } as never).session(opts.session)
-        if (res.modifiedCount !== 1) throw new DomainError('conflict', 'revision superseded concurrently')
+        if (res.modifiedCount !== 1)
+          throw new DomainError('conflict', 'revision superseded concurrently')
       }
-      const after = await insertRevision(entityId, year, expectedRevision + 1, payload, meta, opts.session)
+      const after = await insertRevision(
+        entityId,
+        year,
+        expectedRevision + 1,
+        payload,
+        meta,
+        opts.session,
+      )
       return { before, after }
     },
 
     /** Cria a revisão 1 de um ano novo. Ano já existente → `year_exists` (não sobrescreve). */
-    async createYear(entityId: string, year: number, payload: P, meta: RevisionMeta, opts: { session: DbSession }): Promise<YearPlan<P>> {
-      if (await current(entityId, year, opts)) throw new DomainError('year_exists', 'year already exists')
+    async createYear(
+      entityId: string,
+      year: number,
+      payload: P,
+      meta: RevisionMeta,
+      opts: { session: DbSession },
+    ): Promise<YearPlan<P>> {
+      if (await current(entityId, year, opts))
+        throw new DomainError('year_exists', 'year already exists')
       try {
         return await insertRevision(entityId, year, 1, payload, meta, opts.session)
       } catch (error) {
-        if (error instanceof DomainError && error.code === 'conflict') throw new DomainError('year_exists', 'year already exists')
+        if (error instanceof DomainError && error.code === 'conflict')
+          throw new DomainError('year_exists', 'year already exists')
         throw error
       }
     },

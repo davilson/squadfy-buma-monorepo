@@ -56,7 +56,7 @@ export function CopyYearDialog({
   const [pending, start] = useTransition()
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     defaultValues: { adjust: '' },
   })
   const error = form.formState.errors.adjust?.message

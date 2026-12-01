@@ -67,7 +67,7 @@ export function BusinessUnitDialog({
   const [key, setKey] = useState(0)
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     values: {
       name: editing?.name ?? '',
       slug: editing?.slug ?? '',

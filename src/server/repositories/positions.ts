@@ -31,31 +31,40 @@ async function model() {
 
 const LEVEL_ORDER: Record<PositionLevel, number> = { junior: 0, mid: 1, senior: 2 }
 const sort = (list: Position[]) =>
-  list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR') || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level])
+  list.sort(
+    (a, b) => a.name.localeCompare(b.name, 'pt-BR') || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level],
+  )
 
 export const positionsRepo = {
   /** Ativos (ordem: nome, nível); `includeArchived` traz os arquivados no fim. */
   async list(opts: Opts & { includeArchived?: boolean } = {}): Promise<Position[]> {
     const M = await model()
-    const docs = await M.find(opts.includeArchived ? {} : { archivedAt: null }).session(opts.session ?? null).lean<PositionDoc[]>()
+    const docs = await M.find(opts.includeArchived ? {} : { archivedAt: null })
+      .session(opts.session ?? null)
+      .lean<PositionDoc[]>()
     const all = docs.map(toDomain)
     return [...sort(all.filter((p) => !p.archivedAt)), ...sort(all.filter((p) => p.archivedAt))]
   },
 
   async findById(id: string, opts: Opts = {}): Promise<Position | null> {
     const M = await model()
-    const doc = await M.findById(toObjectId(id)).session(opts.session ?? null).lean<PositionDoc>()
+    const doc = await M.findById(toObjectId(id))
+      .session(opts.session ?? null)
+      .lean<PositionDoc>()
     return doc ? toDomain(doc) : null
   },
 
   async insert(input: { name: string; level: PositionLevel }, opts: Opts = {}): Promise<Position> {
     const M = await model()
     try {
-      const [doc] = await M.create([{ ...input, key: positionKey(input.name, input.level) }], { session: opts.session })
+      const [doc] = await M.create([{ ...input, key: positionKey(input.name, input.level) }], {
+        session: opts.session,
+      })
       if (!doc) throw new Error('insert returned no document')
       return toDomain(doc.toObject() as PositionDoc)
     } catch (error) {
-      if (isDuplicateKeyError(error)) throw new DomainError('duplicate_position', 'position already exists')
+      if (isDuplicateKeyError(error))
+        throw new DomainError('duplicate_position', 'position already exists')
       throw error
     }
   },
@@ -84,7 +93,8 @@ export const positionsRepo = {
       }
       return toDomain(doc)
     } catch (error) {
-      if (isDuplicateKeyError(error)) throw new DomainError('duplicate_position', 'position already exists')
+      if (isDuplicateKeyError(error))
+        throw new DomainError('duplicate_position', 'position already exists')
       throw error
     }
   },

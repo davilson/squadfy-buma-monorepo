@@ -28,5 +28,8 @@ export type ProviderDoc = InferSchemaType<typeof schema> & {
 }
 
 export function providerModel(conn: Connection): Model<ProviderDoc> {
-  return (conn.models.Provider as Model<ProviderDoc> | undefined) ?? conn.model<ProviderDoc>('Provider', schema)
+  return (
+    (conn.models.Provider as Model<ProviderDoc> | undefined) ??
+    conn.model<ProviderDoc>('Provider', schema)
+  )
 }

@@ -30,5 +30,8 @@ export type BuGoalPlanDoc = YearPlanDocBase & {
 }
 
 export function buGoalPlanModel(conn: Connection): Model<BuGoalPlanDoc> {
-  return (conn.models.BuGoalPlan as Model<BuGoalPlanDoc> | undefined) ?? conn.model<BuGoalPlanDoc>('BuGoalPlan', schema)
+  return (
+    (conn.models.BuGoalPlan as Model<BuGoalPlanDoc> | undefined) ??
+    conn.model<BuGoalPlanDoc>('BuGoalPlan', schema)
+  )
 }

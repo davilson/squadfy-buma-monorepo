@@ -6,7 +6,10 @@ import { DomainError } from '@/domain/shared/errors'
 import { asCostItemId, type CostItemId } from '@/domain/shared/ids'
 import { getConnection } from '@/server/db/connection'
 import { costItemModel, type CostItemDoc } from '@/server/db/models/cost-item'
-import { costItemPricePlanModel, type CostItemPricePlanDoc } from '@/server/db/models/cost-item-price-plan'
+import {
+  costItemPricePlanModel,
+  type CostItemPricePlanDoc,
+} from '@/server/db/models/cost-item-price-plan'
 import type { DbSession } from '@/server/db/transaction'
 import { toObjectId } from './errors'
 import { createYearPlanRepo } from './year-plans'
@@ -43,18 +46,30 @@ export const costItemsRepo = {
   /** Ferramentas, depois benefícios, alfabético; arquivados no fim. */
   async list(opts: Opts = {}): Promise<CostItem[]> {
     const M = await model()
-    const all = (await M.find({}).session(opts.session ?? null).lean<CostItemDoc[]>()).map(toDomain)
-    const sort = (l: CostItem[]) => l.sort((a, b) => TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || a.name.localeCompare(b.name, 'pt-BR'))
+    const all = (
+      await M.find({})
+        .session(opts.session ?? null)
+        .lean<CostItemDoc[]>()
+    ).map(toDomain)
+    const sort = (l: CostItem[]) =>
+      l.sort(
+        (a, b) => TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || a.name.localeCompare(b.name, 'pt-BR'),
+      )
     return [...sort(all.filter((i) => !i.archivedAt)), ...sort(all.filter((i) => i.archivedAt))]
   },
 
   async findById(id: string, opts: Opts = {}): Promise<CostItem | null> {
     const M = await model()
-    const doc = await M.findById(toObjectId(id)).session(opts.session ?? null).lean<CostItemDoc>()
+    const doc = await M.findById(toObjectId(id))
+      .session(opts.session ?? null)
+      .lean<CostItemDoc>()
     return doc ? toDomain(doc) : null
   },
 
-  async insert(input: { name: string; type: CostItemType; vendor: string | null; notes: string | null }, opts: Opts = {}): Promise<CostItem> {
+  async insert(
+    input: { name: string; type: CostItemType; vendor: string | null; notes: string | null },
+    opts: Opts = {},
+  ): Promise<CostItem> {
     const M = await model()
     const [doc] = await M.create([input], { session: opts.session })
     if (!doc) throw new Error('insert returned no document')
@@ -64,7 +79,13 @@ export const costItemsRepo = {
   async update(
     id: string,
     expectedVersion: number,
-    changes: { name?: string; type?: CostItemType; vendor?: string | null; notes?: string | null; archivedAt?: Date },
+    changes: {
+      name?: string
+      type?: CostItemType
+      vendor?: string | null
+      notes?: string | null
+      archivedAt?: Date
+    },
     opts: Opts = {},
   ): Promise<CostItem> {
     const M = await model()

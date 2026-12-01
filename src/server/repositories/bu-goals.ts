@@ -22,5 +22,9 @@ export const buGoalsRepo = createYearPlanRepo<BuGoalPlanDoc, GoalPlan>({
       overdue: { ok: cents(d.thresholds.overdue.ok), warn: cents(d.thresholds.overdue.warn) },
     },
   }),
-  fromPayload: (p) => ({ revenue: [...p.revenue], marginTargetBp: p.marginTargetBp, thresholds: p.thresholds }),
+  fromPayload: (p) => ({
+    revenue: [...p.revenue],
+    marginTargetBp: p.marginTargetBp,
+    thresholds: p.thresholds,
+  }),
 })

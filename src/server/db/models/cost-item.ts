@@ -20,8 +20,15 @@ schema.plugin(basePlugin)
 schema.plugin(noDeletePlugin, { collection: 'cost_items' })
 schema.index({ type: 1, name: 1 })
 
-export type CostItemDoc = InferSchemaType<typeof schema> & { _id: Types.ObjectId; version: number; archivedAt: Date | null }
+export type CostItemDoc = InferSchemaType<typeof schema> & {
+  _id: Types.ObjectId
+  version: number
+  archivedAt: Date | null
+}
 
 export function costItemModel(conn: Connection): Model<CostItemDoc> {
-  return (conn.models.CostItem as Model<CostItemDoc> | undefined) ?? conn.model<CostItemDoc>('CostItem', schema)
+  return (
+    (conn.models.CostItem as Model<CostItemDoc> | undefined) ??
+    conn.model<CostItemDoc>('CostItem', schema)
+  )
 }

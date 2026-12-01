@@ -20,7 +20,11 @@ export interface GridRow {
   label: string
   sublabel?: string
   badge?: React.ReactNode
+  /** Ações da linha (menu), ao lado do rótulo na 1ª coluna. */
+  actions?: React.ReactNode
   values: readonly (number | null)[]
+  /** Texto do tooltip do rótulo (padrão: o próprio rótulo). */
+  hint?: string
   /** Linha calculada (ex.: "13ª nota"): nunca vira input. */
   computed?: boolean
   /** Motivo por mês quando a célula está desabilitada na edição (ex.: após o desligamento). */
@@ -260,7 +264,12 @@ export function MonthlyGrid({
             <tbody>
               {rows.map((row, r) => {
                 const values = rowValues(row)
-                const rowTotal = total ? totalOf(values, total.kind) : null
+                // Linha calculada (13ª nota) tem meses vazios: o total soma só o que existe.
+                const rowTotal = total
+                  ? row.computed
+                    ? values.reduce<number>((acc, v) => acc + (v ?? 0), 0)
+                    : totalOf(values, total.kind)
+                  : null
                 return (
                   <tr
                     key={row.id}
@@ -270,12 +279,15 @@ export function MonthlyGrid({
                       scope="row"
                       className={cn(stickyLeft, 'max-w-[200px] px-4 py-2 text-left font-normal')}
                     >
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="block truncate font-semibold">{row.label}</span>
-                        </TooltipTrigger>
-                        <TooltipContent>{row.label}</TooltipContent>
-                      </Tooltip>
+                      <span className="flex items-center justify-between gap-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="block truncate font-semibold">{row.label}</span>
+                          </TooltipTrigger>
+                          <TooltipContent>{row.hint ?? row.label}</TooltipContent>
+                        </Tooltip>
+                        {row.actions}
+                      </span>
                       {row.sublabel || row.badge ? (
                         <span className="flex items-center gap-2 text-caption text-muted-foreground">
                           {row.sublabel ? <span className="truncate">{row.sublabel}</span> : null}

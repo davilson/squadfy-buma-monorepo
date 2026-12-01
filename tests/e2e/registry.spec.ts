@@ -120,3 +120,119 @@ test.describe('Cadastros · Cargos e Tabela de referência', () => {
     await expect(page.getByText('Nenhum cargo cadastrado')).toBeVisible()
   })
 })
+
+test.describe('Cadastros · Itens de custo e Prestadores', () => {
+  test('custo do prestador: caso de referência da planilha (R$ 11.600,00/mês) e contrato oculto para o Gestor', async ({ page, e2e }) => {
+    test.setTimeout(120_000)
+    const heineken = await e2e.bu('Heineken')
+    await e2e.person({ email: 'dg@squadfy.com.br', name: 'Dora Geral', role: 'general_director', login: true })
+
+    await page.goto('/cadastros/cargos')
+    await page.getByRole('button', { name: 'Novo cargo' }).click()
+    await page.getByRole('dialog', { name: 'Novo cargo' }).getByLabel('Cargo').fill('Eng. de dados')
+    await page.getByRole('button', { name: 'Cadastrar cargo' }).click()
+    await expect(page.getByText('Cargo cadastrado.')).toBeVisible()
+
+    // Itens de custo (2027) e preços por pessoa
+    await page.goto('/cadastros/itens?ano=2027')
+    for (const [name, type] of [
+      ['Ferramentas', 'Ferramenta'],
+      ['Caju', 'Benefício'],
+    ] as const) {
+      await page.getByRole('button', { name: 'Novo item' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Novo item' })
+      await dialog.getByLabel('Nome').fill(name)
+      await dialog.getByLabel('Tipo').click()
+      await page.getByRole('option', { name: type }).click()
+      await dialog.getByRole('button', { name: 'Cadastrar item' }).click()
+      await expect(dialog).toBeHidden()
+    }
+    await expect(page.getByText('Sem preço em 2027')).toHaveCount(2)
+    await page.getByRole('main').getByRole('button', { name: 'Editar preços' }).click()
+    for (const [name, value] of [
+      ['Ferramentas', '2.000,00'],
+      ['Caju', '500,00'],
+    ] as const) {
+      const jan = page.getByLabel(`${name}, janeiro de 2027, em reais`)
+      await jan.fill(value)
+      await jan.press('Control+Shift+ArrowRight')
+    }
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByText('Grade salva.')).toBeVisible()
+
+    // Prestador
+    await page.getByRole('link', { name: 'Prestadores' }).click()
+    // Diretoria geral vê todas as BUs: o vazio não cita uma BU específica.
+    await expect(page.getByText('Nenhum prestador cadastrado', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Novo prestador' }).click()
+    const form = page.getByRole('dialog', { name: 'Novo prestador' })
+    await form.getByLabel('Nome').fill('Ana Souza')
+    await form.getByLabel('Cargo').click()
+    await page.getByRole('option', { name: 'Eng. de dados · Pleno' }).click()
+    await form.getByRole('button', { name: 'Cadastrar prestador' }).click()
+    await expect(page).toHaveURL(/\/cadastros\/prestadores\/[a-f0-9]{24}\?ano=2027/)
+    await expect(page.getByText('Ana Souza não tem plano em 2027')).toBeVisible()
+
+    // Plano: contrato R$ 8.400 × 12 + itens R$ 2.500/mês → R$ 11.600,00 (prévia)
+    await page.getByRole('button', { name: 'Preencher plano' }).click()
+    const jan = page.getByLabel('Contrato, janeiro de 2027, em reais')
+    await jan.fill('8.400,00')
+    await jan.press('Control+Shift+ArrowRight')
+    for (const item of ['Ferramentas (ferramenta)', 'Caju (benefício)']) {
+      await page.getByRole('combobox').filter({ hasText: 'Adicionar item' }).click()
+      await page.getByRole('option', { name: item }).click()
+    }
+    await expect(page.getByText('Prévia, não salva')).toBeVisible()
+    await expect(page.getByText('R$ 11.600,00')).toBeVisible()
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    const confirm = page.getByRole('alertdialog')
+    await expect(confirm).toContainText('passa a ser R$ 11.600,00')
+    await confirm.getByRole('button', { name: 'Salvar revisão 1' }).click()
+    await expect(page.getByText('Grade salva · revisão 1.')).toBeVisible()
+    await expect(page.getByText('R$ 72,50')).toBeVisible()
+    const planUrl = page.url()
+
+    // Gestor (vê cadastros da BU, não vê salário): o valor nem chega à página
+    await e2e.person({ email: 'gestor@squadfy.com.br', name: 'Gil Gestor', role: 'bu_director', buIds: [heineken], login: true })
+    await e2e.db.collection('user_profiles').updateOne({ email: 'gestor@squadfy.com.br' }, { $set: { role: 'manager' } })
+    await page.goto(planUrl)
+    await expect(page.getByText('Seu perfil não dá acesso a valores de contrato. Mostrando apenas ferramentas e benefícios.')).toBeVisible()
+    await expect(page.getByText('Custo mensal (diluído)')).toHaveCount(0)
+    const html = await page.content()
+    expect(html).not.toContain('840000')
+    expect(html).not.toContain('8.400,00')
+    expect(html).not.toContain('11.600')
+  })
+})
+
+test.describe('Cadastros · Clientes', () => {
+  test('Diretoria geral cadastra cliente com contato; CNPJ inválido e duplicado têm mensagem própria', async ({ page, e2e }) => {
+    await e2e.person({ email: 'dg@squadfy.com.br', name: 'Dora Geral', role: 'general_director', login: true })
+    await page.goto('/cadastros/clientes')
+    await expect(page.getByText('Nenhum cliente cadastrado')).toBeVisible()
+    await page.getByRole('button', { name: 'Novo cliente' }).click()
+    let sheet = page.getByRole('dialog', { name: 'Novo cliente' })
+    await sheet.getByLabel('Nome', { exact: true }).fill('Heineken Brasil')
+    await sheet.getByLabel('Razão social').fill('Heineken Brasil Ltda.')
+    await sheet.getByLabel('CNPJ').fill('11222333000182')
+    await sheet.getByLabel('CNPJ').blur()
+    await expect(sheet.getByText('CNPJ inválido. Confira os 14 dígitos.')).toBeVisible()
+    await sheet.getByLabel('CNPJ').fill('11222333000181')
+    await expect(sheet.getByLabel('CNPJ')).toHaveValue('11.222.333/0001-81')
+    await sheet.getByRole('button', { name: 'Adicionar contato' }).click()
+    await sheet.getByLabel('Nome', { exact: true }).nth(1).fill('Ana Compras')
+    await sheet.getByRole('button', { name: 'Cadastrar cliente' }).click()
+    await expect(page.getByText('Cliente cadastrado.')).toBeVisible()
+    const row = page.getByRole('row', { name: /Heineken Brasil/ })
+    await expect(row).toContainText('11.222.333/0001-81')
+    await expect(row).toContainText('Ana Compras')
+
+    await page.getByRole('button', { name: 'Novo cliente' }).click()
+    sheet = page.getByRole('dialog', { name: 'Novo cliente' })
+    await sheet.getByLabel('Nome', { exact: true }).fill('Outro')
+    await sheet.getByLabel('Razão social').fill('Outro Ltda.')
+    await sheet.getByLabel('CNPJ').fill('11222333000181')
+    await sheet.getByRole('button', { name: 'Cadastrar cliente' }).click()
+    await expect(sheet.getByText('Já existe um cliente com este CNPJ: Heineken Brasil.')).toBeVisible()
+  })
+})

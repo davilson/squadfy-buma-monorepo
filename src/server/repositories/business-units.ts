@@ -22,7 +22,9 @@ const toDomain = (doc: BusinessUnitDoc): BusinessUnit => ({
   id: asBusinessUnitId(doc._id.toHexString()),
   name: doc.name,
   slug: doc.slug,
-  directorProfileId: doc.directorProfileId ? asUserProfileId(doc.directorProfileId.toHexString()) : null,
+  directorProfileId: doc.directorProfileId
+    ? asUserProfileId(doc.directorProfileId.toHexString())
+    : null,
   archivedAt: doc.archivedAt ?? null,
   version: doc.version,
 })
@@ -34,14 +36,20 @@ async function model() {
 export const businessUnitsRepo = {
   async listActive(opts: Opts = {}): Promise<BusinessUnit[]> {
     const M = await model()
-    const docs = await M.find({ archivedAt: null }).sort({ name: 1 }).session(opts.session ?? null).lean<BusinessUnitDoc[]>()
+    const docs = await M.find({ archivedAt: null })
+      .sort({ name: 1 })
+      .session(opts.session ?? null)
+      .lean<BusinessUnitDoc[]>()
     return docs.map(toDomain)
   },
 
   /** Ativas primeiro, depois arquivadas (tela de cadastro da Diretoria geral). */
   async listAll(opts: Opts = {}): Promise<BusinessUnit[]> {
     const M = await model()
-    const docs = await M.find({}).sort({ archivedAt: 1, name: 1 }).session(opts.session ?? null).lean<BusinessUnitDoc[]>()
+    const docs = await M.find({})
+      .sort({ archivedAt: 1, name: 1 })
+      .session(opts.session ?? null)
+      .lean<BusinessUnitDoc[]>()
     return docs.map(toDomain)
   },
 
@@ -57,15 +65,25 @@ export const businessUnitsRepo = {
 
   async findById(id: string, opts: Opts = {}): Promise<BusinessUnit | null> {
     const M = await model()
-    const doc = await M.findById(toObjectId(id)).session(opts.session ?? null).lean<BusinessUnitDoc>()
+    const doc = await M.findById(toObjectId(id))
+      .session(opts.session ?? null)
+      .lean<BusinessUnitDoc>()
     return doc ? toDomain(doc) : null
   },
 
-  async insert(input: { name: string; slug: string; directorProfileId: string | null }, opts: Opts = {}): Promise<BusinessUnit> {
+  async insert(
+    input: { name: string; slug: string; directorProfileId: string | null },
+    opts: Opts = {},
+  ): Promise<BusinessUnit> {
     const M = await model()
     try {
       const [doc] = await M.create(
-        [{ ...input, directorProfileId: input.directorProfileId ? toObjectId(input.directorProfileId) : null }],
+        [
+          {
+            ...input,
+            directorProfileId: input.directorProfileId ? toObjectId(input.directorProfileId) : null,
+          },
+        ],
         { session: opts.session },
       )
       if (!doc) throw new Error('insert returned no document')
@@ -85,7 +103,10 @@ export const businessUnitsRepo = {
   ): Promise<BusinessUnit> {
     const M = await model()
     const $set: Record<string, unknown> = { ...changes }
-    if ('directorProfileId' in changes) $set.directorProfileId = changes.directorProfileId ? toObjectId(changes.directorProfileId) : null
+    if ('directorProfileId' in changes)
+      $set.directorProfileId = changes.directorProfileId
+        ? toObjectId(changes.directorProfileId)
+        : null
     const doc = await M.findOneAndUpdate(
       { _id: toObjectId(id), version: expectedVersion },
       { $set, $inc: { version: 1 } },
@@ -99,9 +120,14 @@ export const businessUnitsRepo = {
   },
 
   /** Idempotente por slug (usado pelo seed). */
-  async upsertBySlug(input: { name: string; slug: string }, opts: Opts = {}): Promise<{ bu: BusinessUnit; created: boolean }> {
+  async upsertBySlug(
+    input: { name: string; slug: string },
+    opts: Opts = {},
+  ): Promise<{ bu: BusinessUnit; created: boolean }> {
     const M = await model()
-    const existing = await M.findOne({ slug: input.slug }).session(opts.session ?? null).lean<BusinessUnitDoc>()
+    const existing = await M.findOne({ slug: input.slug })
+      .session(opts.session ?? null)
+      .lean<BusinessUnitDoc>()
     if (existing) return { bu: toDomain(existing), created: false }
     const [doc] = await M.create([input], { session: opts.session })
     if (!doc) throw new Error('insert returned no document')

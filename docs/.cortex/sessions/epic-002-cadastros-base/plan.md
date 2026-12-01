@@ -40,10 +40,14 @@ Extras: `src/domain/registry/positions.ts`, `src/domain/cost/constants.ts`, load
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (306) · e2e ✓ (14) · design compliance: sem bloqueantes, 4 ajustes corrigidos
 
-## FASE 4 — Itens de custo, prestadores e custo [Não Iniciada ⏳]
+## FASE 4 — Itens de custo, prestadores e custo [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/domain/cost/constants.ts`, `src/domain/cost/provider-cost.ts`, `src/domain/cost/position-average.ts`, `src/domain/cost/provider-cost.test.ts`, `src/domain/cost/position-average.test.ts`, `src/domain/registry/provider-status.ts`, `tests/fixtures/reference/provider-cost.ts`, `src/server/db/models/cost-item.ts`, `src/server/db/models/cost-item-price-plan.ts`, `src/server/db/models/provider.ts`, `src/server/db/models/provider-plan.ts`, `src/server/repositories/cost-items.ts`, `src/server/repositories/providers.ts`, `src/server/services/cost-items.ts`, `src/server/services/providers.ts`, `src/server/services/dto/cost-item.ts`, `src/server/services/dto/provider.ts`, `src/server/redact.ts`, `src/app/(app)/cadastros/itens/page.tsx`, `src/app/(app)/cadastros/itens/actions.ts`, `src/app/(app)/cadastros/prestadores/page.tsx`, `src/app/(app)/cadastros/prestadores/actions.ts`, `src/app/(app)/cadastros/prestadores/[id]/page.tsx`, `src/components/registry/cost-items-table.tsx`, `src/components/registry/cost-item-dialog.tsx`, `src/components/registry/providers-table.tsx`, `src/components/registry/provider-dialog.tsx`, `src/components/registry/provider-plan-form.tsx`, `src/components/registry/provider-items-matrix.tsx`, `src/components/registry/provider-cost-summary.tsx`, `tests/integration/cost-items.service.test.ts`, `tests/integration/providers.service.test.ts`, `tests/integration/log-redaction.test.ts`, `tests/permissions/provider-salary.test.ts`
+
+Extras: `src/server/repositories/provider-plans.ts`, `src/domain/registry/cost-items.ts`, `src/components/feedback/{kpi-card,margin-badge}.tsx`, `src/app/(app)/cadastros/prestadores/[id]/layout.tsx` (404 antes do streaming), `providersService.averageCostsByPosition` (margem implícita em T1). Clientes (Fase 5) adiantado neste commit.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (339) · e2e ✓ (16) · design compliance: 1 bloqueante + 12 ajustes corrigidos
 
 ## FASE 5 — Clientes, seed fictício, E2E e docs [Não Iniciada ⏳]
 > Agents: design-compliance-checker (uma vez sobre o diff de UI) · Skill: nenhuma
@@ -79,3 +83,15 @@ Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `sr
 - Caption novo em T4 sem permissão: "Somente a Diretoria geral e o Diretor da BU editam cargos." — registrar no design.md (A3).
 - Bug de processo: um replace em Python falhou em silêncio porque o Prettier já tinha reformatado o trecho; o E2E pegou (aba ausente). Daqui em diante, toda substituição com assert.
 - Pendentes para a Fase 4 (compliance O3): MarginBadge (hoje StatusBadge com tom) e limite de 35% vindo do DTO.
+### Fase 4
+- **Caso de referência ponta a ponta** (domínio, serviço e tela): contrato R$ 8.400 × 12 + 13ª + itens R$ 2.500/mês → **R$ 11.600,00/mês, R$ 72,50/h**.
+- **B3 provado por teste:** para o Gestor o DTO não tem `cost` nem `contract` (nem como chave), o HTML da página do plano não contém o valor, histórico e cópia respondem `forbidden`. Auditoria grava `contract: '[redacted]'` (`contract` entrou no regex de redaction).
+- Diretor de outra BU: prestador responde `not_found` idêntico a id inexistente; a rota `[id]` responde 404 no layout.
+- Custo médio por cargo só com prestadores ATIVOS das BUs em que o actor vê salário; `null` para quem não tem permissão. Limite de 35% vai no DTO da tabela (A10).
+- Cópia do plano para N+1 descarta item-mês sem preço no ano novo (devolve a contagem).
+- Prévia dos KPIs em T3 usa `providerYearCost` do domínio no client (lint permite components → domain); o servidor recalcula ao salvar.
+- Compliance B1 (bloqueante): checkbox `disabled` quebrava o roving tabindex da matriz → `aria-disabled` + toggle ignorado. Ajustes: vazio real × filtro vazio (`totalCount`), ação "Editar preços" do toast via `?editar=precos` (sobrevive à remontagem), tooltip da 13ª nota + total, prestador desligado antes do ano sem CTA, "Desligado" exige data de fim, histórico de preço disponível para quem só lê, foco volta ao menu da linha, "—" quando falta preço na margem implícita.
+- **Bug de UX achado no E2E:** com `mode: 'onBlur'` o erro só sumia no próximo blur — o blur do clique movia o botão e o clique se perdia. Todos os formulários passaram para `mode: 'onTouched'` (valida ao sair; depois revalida ao digitar).
+- `ClientDialog` usa `defaultValues` + reset ao abrir (`values` ressincronizava e apagava contatos novos); máscara do CNPJ via `Controller`.
+- Microcopy nova a registrar no design.md (fora do perfil do Execution): "Informe a data de fim do desligamento.", "Preencha o contrato.", "Somente a Diretoria geral e o Diretor da BU editam cargos/clientes.", "Deixe a linha inteira vazia…", toast "Grade salva." em T5.
+- Divergências [B] para o PR: datas com `<input type="date">` (Date Picker não instalado); Cargo como Combobox "Cargo · Nível"; histórico do plano mostra só a linha de contrato; sem debounce de 300 ms na prévia (KpiCard não é região live).

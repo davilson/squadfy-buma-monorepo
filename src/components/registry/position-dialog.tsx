@@ -62,7 +62,7 @@ export function PositionDialog({
   const [pending, start] = useTransition()
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     values: { name: editing?.name ?? '', level: editing?.level ?? 'mid' },
   })
   const { register, control, handleSubmit, formState, setError } = form

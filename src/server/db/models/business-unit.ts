@@ -22,5 +22,8 @@ export type BusinessUnitDoc = InferSchemaType<typeof schema> & {
 }
 
 export function businessUnitModel(conn: Connection): Model<BusinessUnitDoc> {
-  return (conn.models.BusinessUnit as Model<BusinessUnitDoc> | undefined) ?? conn.model<BusinessUnitDoc>('BusinessUnit', schema)
+  return (
+    (conn.models.BusinessUnit as Model<BusinessUnitDoc> | undefined) ??
+    conn.model<BusinessUnitDoc>('BusinessUnit', schema)
+  )
 }

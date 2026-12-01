@@ -12,7 +12,10 @@ const schema = new Schema(
 )
 schema.plugin(yearPlanPlugin, { collection: 'cost_item_price_plans', entityField: 'costItemId' })
 
-export type CostItemPricePlanDoc = YearPlanDocBase & { costItemId: Types.ObjectId; monthly: number[] }
+export type CostItemPricePlanDoc = YearPlanDocBase & {
+  costItemId: Types.ObjectId
+  monthly: number[]
+}
 
 export function costItemPricePlanModel(conn: Connection): Model<CostItemPricePlanDoc> {
   return (

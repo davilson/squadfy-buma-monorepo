@@ -4,7 +4,10 @@ import { bp, type Bp } from '@/domain/money/bp'
 import { cents, type Cents } from '@/domain/money/cents'
 import { asPositionId, type PositionId } from '@/domain/shared/ids'
 import { getConnection } from '@/server/db/connection'
-import { referencePricePlanModel, type ReferencePricePlanDoc } from '@/server/db/models/reference-price-plan'
+import {
+  referencePricePlanModel,
+  type ReferencePricePlanDoc,
+} from '@/server/db/models/reference-price-plan'
 import { toObjectId } from './errors'
 import { createYearPlanRepo } from './year-plans'
 
@@ -25,8 +28,16 @@ export const referencePricesRepo = createYearPlanRepo<ReferencePricePlanDoc, Ref
   model: async () => referencePricePlanModel(await getConnection()),
   entityField: 'tableId',
   toPayload: (d) => ({
-    lines: d.lines.map((l) => ({ positionId: asPositionId(l.positionId.toHexString()), monthly: toMonthlyGrid(l.monthly.map(cents)) })),
-    copiedFrom: d.copiedFrom ? { year: d.copiedFrom.year, adjustBp: d.copiedFrom.adjustBp === null ? null : bp(d.copiedFrom.adjustBp) } : null,
+    lines: d.lines.map((l) => ({
+      positionId: asPositionId(l.positionId.toHexString()),
+      monthly: toMonthlyGrid(l.monthly.map(cents)),
+    })),
+    copiedFrom: d.copiedFrom
+      ? {
+          year: d.copiedFrom.year,
+          adjustBp: d.copiedFrom.adjustBp === null ? null : bp(d.copiedFrom.adjustBp),
+        }
+      : null,
   }),
   fromPayload: (p) => ({
     lines: p.lines.map((l) => ({ positionId: toObjectId(l.positionId), monthly: [...l.monthly] })),

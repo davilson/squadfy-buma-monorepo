@@ -50,7 +50,9 @@ export async function requireActor(): Promise<Actor> {
   const result = await resolveActor()
   if (result.status === 'ok') return result.actor
   if (result.status === 'unauthenticated') redirect('/login')
-  redirect(`/login?error=${result.status === 'deactivated' ? 'profile_deactivated' : 'not_invited'}`)
+  redirect(
+    `/login?error=${result.status === 'deactivated' ? 'profile_deactivated' : 'not_invited'}`,
+  )
 }
 
 /** Para Server Actions: sem actor válido → DomainError('unauthenticated'). */

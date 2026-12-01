@@ -2,6 +2,7 @@ import 'server-only'
 import { getConnection } from './connection'
 import { auditEventModel } from './models/audit-event'
 import { buGoalPlanModel } from './models/bu-goal-plan'
+import { clientModel } from './models/client'
 import { costItemModel } from './models/cost-item'
 import { costItemPricePlanModel } from './models/cost-item-price-plan'
 import { businessUnitModel } from './models/business-unit'
@@ -26,6 +27,7 @@ export async function syncAllIndexes(): Promise<void> {
       costItemModel(conn),
       costItemPricePlanModel(conn),
       providerPlanModel(conn),
+      clientModel(conn),
     ].map((m) => m.syncIndexes()),
   )
 }

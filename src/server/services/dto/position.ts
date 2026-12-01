@@ -12,5 +12,12 @@ export interface PositionDTO {
 }
 
 export function toPositionDTO(p: Position, active: ReadonlyMap<string, number>): PositionDTO {
-  return { id: p.id, name: p.name, level: p.level, activeProviders: active.get(p.id) ?? 0, archived: p.archivedAt !== null, version: p.version }
+  return {
+    id: p.id,
+    name: p.name,
+    level: p.level,
+    activeProviders: active.get(p.id) ?? 0,
+    archived: p.archivedAt !== null,
+    version: p.version,
+  }
 }

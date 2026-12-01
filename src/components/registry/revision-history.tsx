@@ -1,7 +1,7 @@
 'use client'
 
 import { Loader2Icon } from 'lucide-react'
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { notifyError } from '@/components/feedback/notify'
 import { StatusBadge } from '@/components/feedback/status-badge'
 import { Button } from '@/components/ui/button'
@@ -41,6 +41,8 @@ export function RevisionHistory<P>({
   toRows,
   triggerLabel = 'Ver histórico',
   triggerVariant = 'outline',
+  defaultOpen = false,
+  onClose,
 }: {
   title: string
   year: number
@@ -50,15 +52,18 @@ export function RevisionHistory<P>({
   toRows: (payload: P) => GridRow[]
   triggerLabel?: string
   triggerVariant?: 'outline' | 'ghost'
+  /** Abre ao montar (aberto por um item de menu); sem botão próprio. */
+  defaultOpen?: boolean
+  onClose?: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [revisions, setRevisions] = useState<Revision<P>[] | null>(null)
   const [selected, setSelected] = useState(0)
   const [pending, start] = useTransition()
 
-  function onOpenChange(next: boolean) {
-    setOpen(next)
-    if (!next) return
+  const loaded = useRef(false)
+  function fetchRevisions() {
+    loaded.current = true
     start(async () => {
       const result = await load()
       if (result.ok) {
@@ -67,9 +72,22 @@ export function RevisionHistory<P>({
       } else {
         notifyError(result.message)
         setOpen(false)
+        onClose?.()
       }
     })
   }
+
+  function onOpenChange(next: boolean) {
+    setOpen(next)
+    if (next) fetchRevisions()
+    else onClose?.()
+  }
+
+  // Aberto por item de menu: carrega ao montar.
+  useEffect(() => {
+    if (defaultOpen && !loaded.current) fetchRevisions()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só na montagem
+  }, [])
 
   const rows = revisions?.map((r) => toRows(r.payload)) ?? []
   const current = rows[selected]
@@ -77,9 +95,11 @@ export function RevisionHistory<P>({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetTrigger asChild>
-        <Button variant={triggerVariant}>{triggerLabel}</Button>
-      </SheetTrigger>
+      {defaultOpen ? null : (
+        <SheetTrigger asChild>
+          <Button variant={triggerVariant}>{triggerLabel}</Button>
+        </SheetTrigger>
+      )}
       <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-4xl">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>

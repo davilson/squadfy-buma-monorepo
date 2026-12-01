@@ -10,6 +10,8 @@ import type { RevisionMetaDTO } from './revision'
 /** Custo do prestador. Só existe no DTO para quem tem `person.salary.view` na BU (regra crítica 4). */
 export interface ProviderCostDTO {
   contractAnnual: number
+  /** Contrato no ano = 12 notas + 13ª de dezembro (o que a tela mostra). */
+  contractWithThirteenth: number
   thirteenth: number
   itemsAnnual: number
   annual: number
@@ -44,6 +46,7 @@ export interface ProviderPlanDTO {
 
 const toCost = (c: ProviderYearCost): ProviderCostDTO => ({
   contractAnnual: c.contractAnnual,
+  contractWithThirteenth: c.contractAnnual + c.thirteenth,
   thirteenth: c.thirteenth,
   itemsAnnual: c.itemsAnnual,
   annual: c.annual,
@@ -62,7 +65,13 @@ export function canSeeContract(actor: Actor, buId: string): boolean {
 export function serializeProvider(
   actor: Actor,
   p: Provider,
-  ctx: { positionName: string; level: PositionLevel | null; buName: string; hasPlan: boolean; cost: ProviderYearCost | null },
+  ctx: {
+    positionName: string
+    level: PositionLevel | null
+    buName: string
+    hasPlan: boolean
+    cost: ProviderYearCost | null
+  },
 ): ProviderSummaryDTO {
   const base: ProviderSummaryDTO = {
     id: p.id,

@@ -22,6 +22,8 @@ export interface ReferenceTableDTO {
   /** Esta tabela veio de uma cópia (callout info). */
   copiedFrom: { year: number; adjustBp: number | null } | null
   canEdit: boolean
+  /** Limite de destaque da margem implícita (global, A10): vem do servidor. */
+  lowMarginBp: number
 }
 
 /** Payload de uma revisão para o histórico: linhas já com o rótulo do cargo. */

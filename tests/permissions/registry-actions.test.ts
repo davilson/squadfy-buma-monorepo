@@ -103,3 +103,42 @@ describe('Server Actions de cargos e tabela de referência × perfil', () => {
     })
   }
 })
+
+const itens = await import('@/app/(app)/cadastros/itens/actions')
+const prestadores = await import('@/app/(app)/cadastros/prestadores/actions')
+const clientes = await import('@/app/(app)/cadastros/clientes/actions')
+
+/** Itens, prestadores e clientes: registry.edit (Diretoria geral e Diretor da BU na própria BU). */
+describe('Server Actions de itens, prestadores e clientes × perfil', () => {
+  for (const role of ROLES) {
+    const allowed = role === 'general_director' || role === 'bu_director'
+    it(`${role} · createCostItem/createProvider/createClient → ${allowed ? 'permitido' : 'forbidden'}`, async () => {
+      const { mine } = await world(role)
+      const pos = await cargos.createPosition({ name: 'Dev', level: 'mid' })
+      const positionId = pos.ok ? pos.data : '0000000000000000000000ff'
+      for (const r of [
+        await itens.createCostItem({ name: 'Slack', type: 'tool' }),
+        await prestadores.createProvider({ name: 'Ana', positionId, buId: mine, status: 'active' }),
+        await clientes.createClient({ name: 'Heineken', legalName: 'Heineken Brasil', cnpj: '11.222.333/0001-81' }),
+      ]) {
+        expect(r.ok).toBe(allowed)
+        if (!r.ok) expect(r.code).toBe('forbidden')
+      }
+    })
+  }
+
+  it('Diretor da BU não cadastra prestador em OUTRA BU', async () => {
+    await world('bu_director')
+    const other = await bu('Outra')
+    const pos = await cargos.createPosition({ name: 'Dev', level: 'mid' })
+    const r = await prestadores.createProvider({ name: 'Ana', positionId: pos.ok ? pos.data : '', buId: other, status: 'active' })
+    expect(r).toMatchObject({ ok: false, code: 'forbidden' })
+  })
+
+  it('CNPJ duplicado devolve o nome do cliente que já usa', async () => {
+    await world('general_director')
+    await clientes.createClient({ name: 'Heineken Brasil', legalName: 'Heineken Brasil Ltda.', cnpj: '11.222.333/0001-81' })
+    const r = await clientes.createClient({ name: 'Outro', legalName: 'Outro', cnpj: '11222333000181' })
+    expect(r).toMatchObject({ ok: false, code: 'duplicate_cnpj', details: { clientName: 'Heineken Brasil' } })
+  })
+})

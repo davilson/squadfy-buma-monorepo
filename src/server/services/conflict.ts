@@ -7,7 +7,10 @@ import { profileNames } from './authors'
  * Revisão desatualizada: relança o `conflict` com quem salvou a revisão vigente e quando,
  * para a UI montar "Esta grade foi alterada por Ana S. às 10:14…" (design.md).
  */
-export async function withConflictDetails<T>(fn: () => Promise<T>, current: () => Promise<YearPlan<unknown> | null>): Promise<T> {
+export async function withConflictDetails<T>(
+  fn: () => Promise<T>,
+  current: () => Promise<YearPlan<unknown> | null>,
+): Promise<T> {
   try {
     return await fn()
   } catch (error) {

@@ -33,31 +33,42 @@ async function model() {
 export const userProfilesRepo = {
   async findById(id: string, opts: Opts = {}): Promise<UserProfile | null> {
     const M = await model()
-    const doc = await M.findById(toObjectId(id)).session(opts.session ?? null).lean<UserProfileDoc>()
+    const doc = await M.findById(toObjectId(id))
+      .session(opts.session ?? null)
+      .lean<UserProfileDoc>()
     return doc ? toDomain(doc) : null
   },
 
   async findByEmail(email: string, opts: Opts = {}): Promise<UserProfile | null> {
     const M = await model()
-    const doc = await M.findOne({ email: email.toLowerCase() }).session(opts.session ?? null).lean<UserProfileDoc>()
+    const doc = await M.findOne({ email: email.toLowerCase() })
+      .session(opts.session ?? null)
+      .lean<UserProfileDoc>()
     return doc ? toDomain(doc) : null
   },
 
   async findByAuthUserId(authUserId: string, opts: Opts = {}): Promise<UserProfile | null> {
     const M = await model()
-    const doc = await M.findOne({ authUserId }).session(opts.session ?? null).lean<UserProfileDoc>()
+    const doc = await M.findOne({ authUserId })
+      .session(opts.session ?? null)
+      .lean<UserProfileDoc>()
     return doc ? toDomain(doc) : null
   },
 
   async list(opts: Opts = {}): Promise<UserProfile[]> {
     const M = await model()
-    const docs = await M.find({}).sort({ status: 1, email: 1 }).session(opts.session ?? null).lean<UserProfileDoc[]>()
+    const docs = await M.find({})
+      .sort({ status: 1, email: 1 })
+      .session(opts.session ?? null)
+      .lean<UserProfileDoc[]>()
     return docs.map(toDomain)
   },
 
   async countActiveGeneralDirectors(opts: Opts = {}): Promise<number> {
     const M = await model()
-    return M.countDocuments({ role: 'general_director', status: 'active' }).session(opts.session ?? null)
+    return M.countDocuments({ role: 'general_director', status: 'active' }).session(
+      opts.session ?? null,
+    )
   },
 
   async insert(invite: NewInvite, opts: Opts = {}): Promise<UserProfile> {
@@ -76,7 +87,8 @@ export const userProfilesRepo = {
       if (!doc) throw new Error('insert returned no document')
       return toDomain(doc.toObject() as UserProfileDoc)
     } catch (error) {
-      if (isDuplicateKeyError(error)) throw new DomainError('already_invited', 'email already has a profile')
+      if (isDuplicateKeyError(error))
+        throw new DomainError('already_invited', 'email already has a profile')
       throw error
     }
   },
@@ -85,7 +97,12 @@ export const userProfilesRepo = {
    * Aplica as mudanças se `version` ainda for a esperada (controle otimista).
    * Versão desatualizada → `conflict` (API_SPECIFICATION).
    */
-  async update(id: string, expectedVersion: number, changes: ProfileChanges, opts: Opts = {}): Promise<UserProfile> {
+  async update(
+    id: string,
+    expectedVersion: number,
+    changes: ProfileChanges,
+    opts: Opts = {},
+  ): Promise<UserProfile> {
     const M = await model()
     const $set: Record<string, unknown> = { ...changes }
     if (changes.buIds) $set.buIds = changes.buIds.map(toObjectId)

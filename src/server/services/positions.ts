@@ -16,12 +16,21 @@ const level = z.enum(POSITION_LEVELS, 'Escolha o nível')
 
 export const CreatePositionInput = z.object({ name: nameSchema(120), level })
 export type CreatePositionInput = z.input<typeof CreatePositionInput>
-export const UpdatePositionInput = z.object({ id: objectId, version: versionSchema, name: nameSchema(120), level })
+export const UpdatePositionInput = z.object({
+  id: objectId,
+  version: versionSchema,
+  name: nameSchema(120),
+  level,
+})
 export type UpdatePositionInput = z.input<typeof UpdatePositionInput>
 export const ArchivePositionInput = z.object({ id: objectId, version: versionSchema })
 export type ArchivePositionInput = z.input<typeof ArchivePositionInput>
 
-const snapshot = (p: Position) => ({ name: p.name, level: p.level, archived: p.archivedAt !== null })
+const snapshot = (p: Position) => ({
+  name: p.name,
+  level: p.level,
+  archived: p.archivedAt !== null,
+})
 
 async function loadForUpdate(id: string, version: number, session: DbSession): Promise<Position> {
   const current = await positionsRepo.findById(id, { session })
@@ -34,8 +43,14 @@ async function loadForUpdate(id: string, version: number, session: DbSession): P
 export const positionsService = {
   async list(actor: Actor): Promise<{ positions: PositionDTO[]; canEdit: boolean }> {
     assertCan(actor, 'registry.view')
-    const [positions, active] = await Promise.all([positionsRepo.list({ includeArchived: true }), providersRepo.countActiveByPosition()])
-    return { positions: positions.map((p) => toPositionDTO(p, active)), canEdit: can(actor, 'registry.edit') }
+    const [positions, active] = await Promise.all([
+      positionsRepo.list({ includeArchived: true }),
+      providersRepo.countActiveByPosition(),
+    ])
+    return {
+      positions: positions.map((p) => toPositionDTO(p, active)),
+      canEdit: can(actor, 'registry.edit'),
+    }
   },
 
   async create(actor: Actor, raw: CreatePositionInput): Promise<PositionDTO> {
@@ -43,7 +58,17 @@ export const positionsService = {
     const input = CreatePositionInput.parse(raw)
     const created = await withTransaction(async (session) => {
       const p = await positionsRepo.insert(input, { session })
-      await record(actor, { action: 'position.create', entity: 'position', entityId: p.id, before: null, after: snapshot(p) }, { session })
+      await record(
+        actor,
+        {
+          action: 'position.create',
+          entity: 'position',
+          entityId: p.id,
+          before: null,
+          after: snapshot(p),
+        },
+        { session },
+      )
       return p
     })
     return toPositionDTO(created, new Map())
@@ -54,10 +79,22 @@ export const positionsService = {
     const input = UpdatePositionInput.parse(raw)
     await withTransaction(async (session) => {
       const current = await loadForUpdate(input.id, input.version, session)
-      const updated = await positionsRepo.update(current.id, current.version, { name: input.name, level: input.level }, current, { session })
+      const updated = await positionsRepo.update(
+        current.id,
+        current.version,
+        { name: input.name, level: input.level },
+        current,
+        { session },
+      )
       await record(
         actor,
-        { action: 'position.update', entity: 'position', entityId: updated.id, before: snapshot(current), after: snapshot(updated) },
+        {
+          action: 'position.update',
+          entity: 'position',
+          entityId: updated.id,
+          before: snapshot(current),
+          after: snapshot(updated),
+        },
         { session },
       )
     })
@@ -70,11 +107,26 @@ export const positionsService = {
     await withTransaction(async (session) => {
       const current = await loadForUpdate(input.id, input.version, session)
       if (current.archivedAt) return
-      assertCanArchive('position', await providersRepo.countBlocking({ positionId: current.id }, { session }))
-      const updated = await positionsRepo.update(current.id, current.version, { archivedAt: new Date() }, current, { session })
+      assertCanArchive(
+        'position',
+        await providersRepo.countBlocking({ positionId: current.id }, { session }),
+      )
+      const updated = await positionsRepo.update(
+        current.id,
+        current.version,
+        { archivedAt: new Date() },
+        current,
+        { session },
+      )
       await record(
         actor,
-        { action: 'position.archive', entity: 'position', entityId: updated.id, before: snapshot(current), after: snapshot(updated) },
+        {
+          action: 'position.archive',
+          entity: 'position',
+          entityId: updated.id,
+          before: snapshot(current),
+          after: snapshot(updated),
+        },
         { session },
       )
     })

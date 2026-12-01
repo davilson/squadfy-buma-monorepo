@@ -9,7 +9,9 @@ const REGION_ID = 'assertive-announcer'
  * O Sonner fixa `polite` na região inteira; por isso o texto do erro também é escrito aqui.
  */
 export function AssertiveAnnouncer() {
-  return <div id={REGION_ID} role="alert" aria-live="assertive" aria-atomic="true" className="sr-only" />
+  return (
+    <div id={REGION_ID} role="alert" aria-live="assertive" aria-atomic="true" className="sr-only" />
+  )
 }
 
 function announce(message: string) {
@@ -23,7 +25,10 @@ function announce(message: string) {
 }
 
 /** Toast de erro persistente (feedback-states) + anúncio assertive. */
-export function notifyError(message: string, opts: { action?: { label: string; onClick: () => void } } = {}) {
+export function notifyError(
+  message: string,
+  opts: { action?: { label: string; onClick: () => void } } = {},
+) {
   announce(message)
   toast.error(message, { duration: Infinity, ...(opts.action ? { action: opts.action } : {}) })
 }

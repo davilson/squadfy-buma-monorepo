@@ -62,7 +62,11 @@ async function assertDirector(id: string | null, session: DbSession): Promise<vo
   }
 }
 
-async function loadForUpdate(id: string, version: number, session: DbSession): Promise<BusinessUnit> {
+async function loadForUpdate(
+  id: string,
+  version: number,
+  session: DbSession,
+): Promise<BusinessUnit> {
   const current = await businessUnitsRepo.findById(id, { session })
   if (!current) throw new DomainError('not_found', 'business unit not found')
   if (current.version !== version) throw new DomainError('conflict', 'stale version')
@@ -74,7 +78,8 @@ export const businessUnitsService = {
   async listForActor(actor: Actor): Promise<BusinessUnitDTO[]> {
     assertCan(actor, 'dashboard.view')
     const ids = visibleBuIds(actor, 'dashboard.view')
-    const bus = ids === null ? await businessUnitsRepo.listActive() : await businessUnitsRepo.listByIds(ids)
+    const bus =
+      ids === null ? await businessUnitsRepo.listActive() : await businessUnitsRepo.listByIds(ids)
     return bus.map(toDTO)
   },
 
@@ -88,7 +93,8 @@ export const businessUnitsService = {
   async listForRegistry(actor: Actor): Promise<BusinessUnitAdminDTO[]> {
     assertCan(actor, 'registry.view')
     const ids = visibleBuIds(actor, 'registry.view')
-    const bus = ids === null ? await businessUnitsRepo.listAll() : await businessUnitsRepo.listByIds(ids)
+    const bus =
+      ids === null ? await businessUnitsRepo.listAll() : await businessUnitsRepo.listByIds(ids)
     const [names, active] = await Promise.all([profileNames(), providersRepo.countActiveByBu()])
     return bus.map((bu) => toBusinessUnitAdminDTO(bu, names, active))
   },
@@ -114,7 +120,14 @@ export const businessUnitsService = {
       const bu = await businessUnitsRepo.insert(input, { session })
       await record(
         actor,
-        { action: 'business_unit.create', entity: 'business_unit', entityId: bu.id, buIds: [bu.id], before: null, after: snapshot(bu) },
+        {
+          action: 'business_unit.create',
+          entity: 'business_unit',
+          entityId: bu.id,
+          buIds: [bu.id],
+          before: null,
+          after: snapshot(bu),
+        },
         { session },
       )
       return bu
@@ -156,8 +169,16 @@ export const businessUnitsService = {
     await withTransaction(async (session) => {
       const current = await loadForUpdate(input.id, input.version, session)
       if (current.archivedAt) return
-      assertCanArchive('business_unit', await providersRepo.countBlocking({ buId: current.id }, { session }))
-      const updated = await businessUnitsRepo.update(current.id, current.version, { archivedAt: new Date() }, { session })
+      assertCanArchive(
+        'business_unit',
+        await providersRepo.countBlocking({ buId: current.id }, { session }),
+      )
+      const updated = await businessUnitsRepo.update(
+        current.id,
+        current.version,
+        { archivedAt: new Date() },
+        { session },
+      )
       await record(
         actor,
         {

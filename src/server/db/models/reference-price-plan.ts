@@ -12,13 +12,19 @@ const schema = new Schema(
     lines: {
       type: [
         new Schema(
-          { positionId: { type: Schema.Types.ObjectId, required: true }, monthly: { type: [Number], required: true } },
+          {
+            positionId: { type: Schema.Types.ObjectId, required: true },
+            monthly: { type: [Number], required: true },
+          },
           { _id: false },
         ),
       ],
       default: [],
     },
-    copiedFrom: { type: new Schema({ year: Number, adjustBp: { type: Number, default: null } }, { _id: false }), default: null },
+    copiedFrom: {
+      type: new Schema({ year: Number, adjustBp: { type: Number, default: null } }, { _id: false }),
+      default: null,
+    },
   },
   { collection: 'reference_price_plans' },
 )

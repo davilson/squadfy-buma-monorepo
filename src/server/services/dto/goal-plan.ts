@@ -32,6 +32,14 @@ export function toGoalPayloadDTO(p: GoalPlan): GoalPayloadDTO {
   }
 }
 
-export function toGoalPlanDTO(plan: YearPlan<GoalPlan>, names: ReadonlyMap<string, string>): GoalPlanDTO {
-  return { buId: plan.entityId, fiscalYear: plan.fiscalYear, meta: toRevisionMeta(plan, names), ...toGoalPayloadDTO(plan.payload) }
+export function toGoalPlanDTO(
+  plan: YearPlan<GoalPlan>,
+  names: ReadonlyMap<string, string>,
+): GoalPlanDTO {
+  return {
+    buId: plan.entityId,
+    fiscalYear: plan.fiscalYear,
+    meta: toRevisionMeta(plan, names),
+    ...toGoalPayloadDTO(plan.payload),
+  }
 }

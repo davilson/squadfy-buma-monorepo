@@ -18,7 +18,11 @@ export interface UserProfileDTO {
   isSelf: boolean
 }
 
-export function toUserProfileDTO(actor: Actor, p: UserProfile, buNameById: ReadonlyMap<string, string>): UserProfileDTO {
+export function toUserProfileDTO(
+  actor: Actor,
+  p: UserProfile,
+  buNameById: ReadonlyMap<string, string>,
+): UserProfileDTO {
   return {
     id: p.id,
     email: p.email,

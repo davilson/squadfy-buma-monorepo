@@ -118,3 +118,36 @@ export function goalInput(buId: string, fiscalYear: number, expectedRevision = 0
     },
   }
 }
+
+/** Mundo de custo: cargo, itens com preço (R$ 2.000 ferramenta + R$ 500 benefício) e prestador com plano. */
+export async function costWorld(opts: { buId: string; actor: Actor; year?: number; contract?: number; status?: 'active' | 'hiring' | 'offboarded' }) {
+  const { positionsService } = await import('@/server/services/positions')
+  const { costItemsService } = await import('@/server/services/cost-items')
+  const { providersService } = await import('@/server/services/providers')
+  const year = opts.year ?? 2027
+  const twelve = (v: number) => Array.from({ length: 12 }, () => v)
+  const position = await positionsService.create(opts.actor, { name: `Eng. ${randomUUID().slice(0, 4)}`, level: 'mid' })
+  const tools = await costItemsService.create(opts.actor, { name: 'Ferramentas', type: 'tool' })
+  const perks = await costItemsService.create(opts.actor, { name: 'Caju', type: 'benefit' })
+  await costItemsService.savePrices(opts.actor, {
+    fiscalYear: year,
+    rows: [
+      { costItemId: tools, expectedRevision: 0, monthly: twelve(200_000) },
+      { costItemId: perks, expectedRevision: 0, monthly: twelve(50_000) },
+    ],
+  })
+  const providerId = await providersService.create(opts.actor, {
+    name: 'Ana Souza',
+    positionId: position.id,
+    buId: opts.buId,
+    status: opts.status ?? 'active',
+  })
+  await providersService.savePlan(opts.actor, {
+    providerId,
+    fiscalYear: year,
+    expectedRevision: 0,
+    contract: twelve(opts.contract ?? 840_000),
+    items: twelve(0).map(() => [tools, perks]),
+  })
+  return { position, tools, perks, providerId, year }
+}

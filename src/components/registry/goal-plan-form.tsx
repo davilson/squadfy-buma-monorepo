@@ -177,7 +177,7 @@ export function GoalPlanForm({
   const draft = useGridDraft(baseRows, year)
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    mode: 'onBlur',
+    mode: 'onTouched',
     values: toValues(plan?.marginTargetBp ?? 3500, thresholds),
   })
   const { register, formState, handleSubmit, reset } = form

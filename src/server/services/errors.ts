@@ -10,22 +10,27 @@ export const ERROR_MESSAGES: Record<DomainErrorCode | 'internal_error', string> 
   not_found: 'Não encontramos esse registro. Ele pode ter sido alterado; recarregue a página.',
   validation_error: 'Revise os campos destacados.',
   invalid_transition: 'Essa mudança não é possível no status atual. Recarregue a página e confira.',
-  conflict: 'Outra pessoa alterou este registro enquanto você editava. Recarregue a página e tente de novo.',
+  conflict:
+    'Outra pessoa alterou este registro enquanto você editava. Recarregue a página e tente de novo.',
   email_domain_not_allowed: 'Use uma conta Google do domínio da Squadfy.',
   not_invited: 'Seu acesso ainda não foi liberado. Peça um convite à Diretoria geral.',
   already_invited: 'Esse e-mail já tem acesso ou convite. Edite o acesso existente.',
-  profile_deactivated: 'Seu acesso foi desativado. Fale com a Diretoria geral se precisar dele de volta.',
+  profile_deactivated:
+    'Seu acesso foi desativado. Fale com a Diretoria geral se precisar dele de volta.',
   bu_required: 'Diretor da BU precisa de ao menos uma BU.',
   unknown_business_unit: 'Uma das BUs escolhidas não existe mais. Recarregue a página.',
   cannot_deactivate_self: 'Você não pode desativar o próprio acesso.',
   last_general_director: 'É preciso manter ao menos uma Diretoria geral ativa.',
   role_not_assignable: 'Esse perfil ainda não pode ser atribuído.',
   year_exists: 'Esse ano já existe. Abra o ano para alterar os valores.',
-  archive_blocked: 'Não é possível arquivar: ainda há prestadores ativos ou em contratação vinculados. Altere-os primeiro.',
-  item_not_priced: 'Um dos itens não tem preço no mês escolhido. Cadastre o preço em Itens de custo.',
+  archive_blocked:
+    'Não é possível arquivar: ainda há prestadores ativos ou em contratação vinculados. Altere-os primeiro.',
+  item_not_priced:
+    'Um dos itens não tem preço no mês escolhido. Cadastre o preço em Itens de custo.',
   invalid_cnpj: 'CNPJ inválido. Confira os 14 dígitos.',
   duplicate_cnpj: 'Já existe um cliente com este CNPJ.',
-  duplicate_position: 'Já existe esse cargo com esse nível. Escolha outro nível ou edite o cargo existente.',
+  duplicate_position:
+    'Já existe esse cargo com esse nível. Escolha outro nível ou edite o cargo existente.',
   duplicate_slug: 'Já existe uma BU com esse identificador. Escolha outro.',
   invalid_thresholds: 'Revise os limites do semáforo: o de Atenção não pode passar do de No alvo.',
   internal_error: 'Algo deu errado do nosso lado. Tente de novo em instantes.',
@@ -38,22 +43,38 @@ export type ActionResult<T = void> =
       code: DomainErrorCode | 'internal_error'
       message: string
       fieldErrors?: Record<string, string>
-      /** Só para `conflict`: quem salvou a revisão atual e quando (nada sensível). */
-      details?: { savedBy: string | null; savedAt: string }
+      /** `conflict`: quem salvou a revisão atual e quando; `duplicate_cnpj`: nome do cliente (nada sensível). */
+      details?: { savedBy: string | null; savedAt: string } | { clientName: string }
     }
 
 /** Converte qualquer erro em resposta segura: nunca vaza mensagem interna nem dado sensível. */
-export function toActionError(error: unknown, requestId?: string): Extract<ActionResult, { ok: false }> {
+export function toActionError(
+  error: unknown,
+  requestId?: string,
+): Extract<ActionResult, { ok: false }> {
   if (error instanceof ZodError) {
     const fieldErrors: Record<string, string> = {}
     for (const issue of error.issues) fieldErrors[issue.path.join('.') || '_'] = issue.message
-    return { ok: false, code: 'validation_error', message: ERROR_MESSAGES.validation_error, fieldErrors }
+    return {
+      ok: false,
+      code: 'validation_error',
+      message: ERROR_MESSAGES.validation_error,
+      fieldErrors,
+    }
   }
   if (isDomainError(error)) {
     const d = error.details
     if (error.code === 'conflict' && d && typeof d.savedAt === 'string') {
       const savedBy = typeof d.savedBy === 'string' ? d.savedBy : null
-      return { ok: false, code: error.code, message: ERROR_MESSAGES.conflict, details: { savedBy, savedAt: d.savedAt } }
+      return {
+        ok: false,
+        code: error.code,
+        message: ERROR_MESSAGES.conflict,
+        details: { savedBy, savedAt: d.savedAt },
+      }
+    }
+    if (error.code === 'duplicate_cnpj' && d && typeof d.clientName === 'string') {
+      return { ok: false, code: error.code, message: ERROR_MESSAGES.duplicate_cnpj, details: { clientName: d.clientName } }
     }
     return { ok: false, code: error.code, message: ERROR_MESSAGES[error.code] }
   }

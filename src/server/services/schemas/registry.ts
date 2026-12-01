@@ -18,7 +18,9 @@ export const centsSchema = z
   .min(0, 'Informe um valor maior ou igual a zero')
   .max(10_000_000_000_000, 'Valor acima do permitido')
 
-export const monthlyCentsSchema = z.array(centsSchema).length(MONTH_COUNT, 'A grade precisa de 12 meses')
+export const monthlyCentsSchema = z
+  .array(centsSchema)
+  .length(MONTH_COUNT, 'A grade precisa de 12 meses')
 
 /** Basis points inteiros. */
 export const bpSchema = z.number('Informe um percentual').int('Use no máximo 2 casas decimais')

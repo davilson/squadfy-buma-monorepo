@@ -29,8 +29,10 @@ export async function callAction<T>(
 }
 
 /** Texto do conflito de revisão (design.md): cita quem salvou e quando, se o servidor informar. */
-export function conflictMessage(details?: { savedBy?: string | null; savedAt?: string }): string {
-  if (details?.savedBy && details.savedAt) {
+export function conflictMessage(
+  details?: { savedBy?: string | null; savedAt?: string } | { clientName: string },
+): string {
+  if (details && 'savedAt' in details && details.savedBy && details.savedAt) {
     const time = new Intl.DateTimeFormat('pt-BR', {
       timeZone: 'America/Sao_Paulo',
       hour: '2-digit',

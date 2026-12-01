@@ -18,7 +18,10 @@ export interface RevisionMetaDTO {
   origin: 'screen' | 'agent' | 'system'
 }
 
-export function toRevisionMeta(plan: YearPlan<unknown>, names: ReadonlyMap<string, string>): RevisionMetaDTO {
+export function toRevisionMeta(
+  plan: YearPlan<unknown>,
+  names: ReadonlyMap<string, string>,
+): RevisionMetaDTO {
   return {
     revision: plan.revision,
     savedAt: plan.createdAt.toISOString(),
@@ -27,7 +30,11 @@ export function toRevisionMeta(plan: YearPlan<unknown>, names: ReadonlyMap<strin
   }
 }
 
-export function toRevisionDTO<P, Q>(plan: YearPlan<P>, names: ReadonlyMap<string, string>, payload: (p: P) => Q): RevisionDTO<Q> {
+export function toRevisionDTO<P, Q>(
+  plan: YearPlan<P>,
+  names: ReadonlyMap<string, string>,
+  payload: (p: P) => Q,
+): RevisionDTO<Q> {
   return {
     revision: plan.revision,
     isCurrent: plan.isCurrent,

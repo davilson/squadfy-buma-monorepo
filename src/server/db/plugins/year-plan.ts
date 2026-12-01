@@ -23,7 +23,10 @@ export interface YearPlanDocBase {
  * - índice parcial único garante uma só revisão vigente por (entidade, ano).
  * `isCurrent` existe porque índice parcial não aceita filtro `campo: null`.
  */
-export function yearPlanPlugin(schema: Schema, opts: { collection: string; entityField: string }): void {
+export function yearPlanPlugin(
+  schema: Schema,
+  opts: { collection: string; entityField: string },
+): void {
   schema.add({
     fiscalYear: { type: Number, required: true, min: MIN_FISCAL_YEAR, max: MAX_FISCAL_YEAR },
     revision: { type: Number, required: true, min: 1 },
@@ -31,7 +34,12 @@ export function yearPlanPlugin(schema: Schema, opts: { collection: string; entit
     supersededAt: { type: Date, default: null },
     reason: { type: String, default: null, trim: true, maxlength: 500 },
     createdBy: { type: Schema.Types.ObjectId, default: null },
-    origin: { type: String, enum: ['screen', 'agent', 'system'], required: true, default: 'screen' },
+    origin: {
+      type: String,
+      enum: ['screen', 'agent', 'system'],
+      required: true,
+      default: 'screen',
+    },
   })
   schema.set('timestamps', { createdAt: true, updatedAt: false })
   schema.set('versionKey', false)
@@ -39,13 +47,23 @@ export function yearPlanPlugin(schema: Schema, opts: { collection: string; entit
 
   const entity = opts.entityField
   schema.index({ [entity]: 1, fiscalYear: 1, revision: 1 }, { unique: true })
-  schema.index({ [entity]: 1, fiscalYear: 1 }, { unique: true, partialFilterExpression: { isCurrent: true } })
+  schema.index(
+    { [entity]: 1, fiscalYear: 1 },
+    { unique: true, partialFilterExpression: { isCurrent: true } },
+  )
   schema.index({ fiscalYear: 1, isCurrent: 1 })
 
   const blocked = () => {
     throw new Error(`${opts.collection} is append-only (only supersede is allowed)`)
   }
-  for (const op of ['deleteOne', 'deleteMany', 'findOneAndDelete', 'replaceOne', 'findOneAndReplace', 'updateMany'] as const) {
+  for (const op of [
+    'deleteOne',
+    'deleteMany',
+    'findOneAndDelete',
+    'replaceOne',
+    'findOneAndReplace',
+    'updateMany',
+  ] as const) {
     schema.pre(op, blocked)
   }
   for (const op of ['updateOne', 'findOneAndUpdate'] as const) {

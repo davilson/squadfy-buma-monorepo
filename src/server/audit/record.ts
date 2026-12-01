@@ -19,7 +19,11 @@ export interface AuditEntry {
  * Grava o evento de auditoria. `session` é obrigatória: o evento entra na MESMA transação da
  * escrita (ADR-009, regra crítica 5); se a auditoria falhar, a escrita é desfeita.
  */
-export async function record(actor: Actor, entry: AuditEntry, opts: { session: DbSession }): Promise<void> {
+export async function record(
+  actor: Actor,
+  entry: AuditEntry,
+  opts: { session: DbSession },
+): Promise<void> {
   await auditEventsRepo.insert(
     {
       at: new Date(),

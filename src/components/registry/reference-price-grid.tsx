@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/feedback/empty-state'
+import { MarginBadge } from '@/components/feedback/margin-badge'
 import { StatusBadge } from '@/components/feedback/status-badge'
 import {
   AlertDialog,
@@ -46,7 +47,6 @@ import {
   hourlyFromMonthly,
   implicitMargin,
   implicitMarginTone,
-  LOW_MARGIN_BP,
 } from '@/domain/reference/reference-price'
 import { POSITION_LEVEL_LABELS } from '@/lib/labels'
 import { callAction, reportSaveError } from './call-action'
@@ -367,7 +367,7 @@ export function ReferencePriceGrid({
                 const avg = averageCosts ? (averageCosts[r.positionId] ?? null) : null
                 const margin =
                   price === null ? null : implicitMargin(price as Cents, avg as Cents | null)
-                const tone = implicitMarginTone(margin)
+                const tone = implicitMarginTone(margin, view.lowMarginBp as Bp)
                 return (
                   <TableRow key={r.positionId}>
                     <TableCell className="font-semibold whitespace-normal">{r.name}</TableCell>
@@ -384,7 +384,9 @@ export function ReferencePriceGrid({
                           {avg === null ? '—' : formatBRL(avg as Cents)}
                         </TableCell>
                         <TableCell className="text-right">
-                          {margin === null ? (
+                          {price === null ? (
+                            '—'
+                          ) : margin === null ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span tabIndex={0}>
@@ -396,7 +398,7 @@ export function ReferencePriceGrid({
                               </TooltipContent>
                             </Tooltip>
                           ) : (
-                            <StatusBadge tone={tone}>{formatBp(margin)}</StatusBadge>
+                            <MarginBadge margin={margin} tone={tone} />
                           )}
                         </TableCell>
                       </>
@@ -410,7 +412,7 @@ export function ReferencePriceGrid({
         <p className="text-caption text-muted-foreground">
           Preço/hora = preço/mês ÷ 160 h.
           {averageCosts
-            ? ` Cargos abaixo de ${formatBp(LOW_MARGIN_BP)} de margem implícita aparecem em destaque.`
+            ? ` Cargos abaixo de ${formatBp(view.lowMarginBp as Bp)} de margem implícita aparecem em destaque.`
             : averageCosts === null
               ? ' Seu perfil não dá acesso a custos individuais. A margem implícita não é exibida.'
               : ''}

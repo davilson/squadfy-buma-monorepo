@@ -9,7 +9,12 @@ const dateTime = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit',
 })
 
-const date = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' })
+const date = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: TZ,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
 
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso))
 export const formatDate = (iso: string) => date.format(new Date(iso))

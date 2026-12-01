@@ -14,7 +14,10 @@ const schema = new Schema(
 )
 schema.plugin(basePlugin)
 schema.plugin(noDeletePlugin, { collection: 'positions' })
-schema.index({ key: 1 }, { unique: true, partialFilterExpression: { archivedAt: { $type: 'null' } } })
+schema.index(
+  { key: 1 },
+  { unique: true, partialFilterExpression: { archivedAt: { $type: 'null' } } },
+)
 
 export type PositionDoc = InferSchemaType<typeof schema> & {
   _id: Types.ObjectId
@@ -23,5 +26,8 @@ export type PositionDoc = InferSchemaType<typeof schema> & {
 }
 
 export function positionModel(conn: Connection): Model<PositionDoc> {
-  return (conn.models.Position as Model<PositionDoc> | undefined) ?? conn.model<PositionDoc>('Position', schema)
+  return (
+    (conn.models.Position as Model<PositionDoc> | undefined) ??
+    conn.model<PositionDoc>('Position', schema)
+  )
 }
