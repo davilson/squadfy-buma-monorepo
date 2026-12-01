@@ -36,7 +36,8 @@
       "pmApproved": true,
       "pmApprovedAt": "2026-12-01T09:23:24-03:00",
       "devNotified": false,
-      "devNotifiedAt": null
+      "devNotifiedAt": null,
+      "implementation": "ready-for-qa"
     },
     "qa": {
       "status": "pending",

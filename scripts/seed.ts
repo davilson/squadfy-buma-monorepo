@@ -1,5 +1,6 @@
 /**
  * Seed idempotente: BU Heineken + primeira Diretoria geral (convite) a partir de BOOTSTRAP_ADMIN_EMAIL.
+ * Fora de produção, também cria cadastros FICTÍCIOS (scripts/seed-registry-dev.ts).
  * Rodar: pnpm db:seed (lê .env.local). Pode rodar quantas vezes quiser.
  */
 import { randomUUID } from 'node:crypto'
@@ -12,6 +13,7 @@ import { withTransaction } from '@/server/db/transaction'
 import { getEnv } from '@/server/env'
 import { businessUnitsRepo } from '@/server/repositories/business-units'
 import { userProfilesRepo } from '@/server/repositories/user-profiles'
+import { seedRegistryDev } from './seed-registry-dev'
 
 async function main() {
   const env = getEnv()
@@ -22,23 +24,43 @@ async function main() {
   const requestId = `seed-${randomUUID()}`
 
   await syncAllIndexes()
-  await withTransaction(async (session) => {
-    const { bu, created } = await businessUnitsRepo.upsertBySlug({ name: 'Heineken', slug: 'heineken' }, { session })
+  const bu = await withTransaction(async (session) => {
+    const { bu, created } = await businessUnitsRepo.upsertBySlug(
+      { name: 'Heineken', slug: 'heineken' },
+      { session },
+    )
     if (created) {
       await recordSystem(
-        { action: 'seed.business_unit', entity: 'business_unit', entityId: bu.id, buIds: [bu.id], before: null, after: { name: bu.name }, requestId },
+        {
+          action: 'seed.business_unit',
+          entity: 'business_unit',
+          entityId: bu.id,
+          buIds: [bu.id],
+          before: null,
+          after: { name: bu.name },
+          requestId,
+        },
         { session },
       )
     }
     console.log(`BU Heineken: ${created ? 'criada' : 'já existia'}`)
+    return bu
+  })
 
+  await withTransaction(async (session) => {
     const existing = await userProfilesRepo.findByEmail(adminEmail, { session })
     if (existing) {
       console.log(`Diretoria geral ${adminEmail}: já existe (status ${existing.status})`)
       return
     }
     const profile = await userProfilesRepo.insert(
-      createInvite({ email: adminEmail, role: 'general_director', buIds: [], invitedBy: null, now: new Date() }),
+      createInvite({
+        email: adminEmail,
+        role: 'general_director',
+        buIds: [],
+        invitedBy: null,
+        now: new Date(),
+      }),
       { session },
     )
     await recordSystem(
@@ -54,6 +76,9 @@ async function main() {
     )
     console.log(`Diretoria geral ${adminEmail}: convite criado. Entre com o Google para ativar.`)
   })
+
+  const admin = await userProfilesRepo.findByEmail(adminEmail)
+  if (admin) await seedRegistryDev(admin, bu)
 }
 
 main()

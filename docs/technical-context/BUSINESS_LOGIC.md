@@ -4,23 +4,28 @@ Especificação das regras que vivem em `src/domain/`. Unidades: **centavos** (`
 
 ---
 
-## 1. Custo da pessoa (`domain/cost`)
+## 1. Custo do prestador (`domain/cost`)
 
-Regra da planilha atual (decisão de 30/11/2026):
+Revisado em 01/12/2026 (epic-002, decisões D2, D3 e D8). Todos os prestadores são **PJ**. Tudo é por **ano fiscal** (= ano civil) em grades de 12 meses (`MonthlyGrid`, índice 0 = janeiro):
+
+- **Contrato:** um valor por mês. Aumento é registrado na grade a partir do mês em que vale (não existe campo de reajuste).
+- **13ª nota:** paga em dezembro, **igual ao contrato de dezembro**.
+- **Itens de custo** (ferramentas e benefícios, catálogo único com `type`): preço **por pessoa** por mês. O vínculo item × prestador também é mensal; cada item vinculado no mês soma o preço daquele mês.
 
 ```
-salárioReajustado = salário × (1 + reajusteBp/10000)
-custoAnual        = (salárioReajustado + benefícios + ferramentas) × 12 + salárioReajustado   // +1 salário extra
-custoMensal       = custoAnual ÷ 12
-custoHora         = custoMensal ÷ horasÚteisDoMês     // D8: 160 h fixo ou calendário
+contratoAnual  = Σ contrato[m]
+décimaTerceira = contrato[dez]
+itensAnual     = Σ_m Σ_{item ∈ itens[m]} preço[item][m]      // item sem preço no mês → item_not_priced
+custoAnual     = contratoAnual + décimaTerceira + itensAnual
+custoMensal    = custoAnual ÷ 12          // diluído: usado em precificação e rateio
+custoHora      = custoAnual ÷ 12 ÷ 160    // D8: 160 h fixas; arredonda só no fim
 ```
 
-**Caso de referência:** salário R$ 8.000, reajuste 5%, benefícios R$ 500, ferramentas R$ 2.000 → **R$ 11.600,00/mês** (R$ 139.200/ano).
+**Caso de referência** (`tests/fixtures/reference/provider-cost.ts`): contrato R$ 8.400 × 12 + 13ª R$ 8.400 + itens R$ 2.500/mês = 100.800 + 8.400 + 30.000 = R$ 139.200/ano → **R$ 11.600,00/mês**, **R$ 72,50/h** (mesmo número da planilha).
 
-- Vigência: usa os valores vigentes na **data de referência** do cálculo.
-- Perfil genérico: custo médio das pessoas **ativas** no cargo e nível na data de referência.
-- Vaga (em contratação): custo médio do cargo ou valor informado.
-- **Em aberto:** D2 (benefícios, ferramentas e reajuste por pessoa ou por política), D3 (PJ).
+- Custo médio do cargo + nível: média do custo mensal diluído dos prestadores **ativos** (vaga `hiring` não entra), só nas BUs em que o usuário vê salário.
+- Valor de contrato é dado sensível: só sai do servidor com `person.salary.view` na BU (regra crítica 4). Criptografia em repouso: ADR-011 pendente — só dados fictícios até lá.
+- Grades salvas viram **revisões** imutáveis (ADR-0008, emenda de 01/12/2026).
 
 ## 2. Precificação da proposta (`domain/pricing`)
 

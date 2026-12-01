@@ -49,10 +49,14 @@ Extras: `src/server/repositories/provider-plans.ts`, `src/domain/registry/cost-i
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (339) · e2e ✓ (16) · design compliance: 1 bloqueante + 12 ajustes corrigidos
 
-## FASE 5 — Clientes, seed fictício, E2E e docs [Não Iniciada ⏳]
+## FASE 5 — Clientes, seed fictício, E2E e docs [Completada ✅]
 > Agents: design-compliance-checker (uma vez sobre o diff de UI) · Skill: nenhuma
 
 Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `src/server/db/models/client.ts`, `src/server/repositories/clients.ts`, `src/server/services/clients.ts`, `src/server/services/dto/client.ts`, `src/app/(app)/cadastros/clientes/page.tsx`, `src/app/(app)/cadastros/clientes/actions.ts`, `src/components/registry/clients-table.tsx`, `src/components/registry/client-dialog.tsx`, `scripts/seed.ts`, `scripts/seed-registry-dev.ts`, `tests/integration/clients.service.test.ts`, `tests/e2e/registry.spec.ts`, `docs/technical-context/BUSINESS_LOGIC.md`, `docs/business-context/features/cadastros-base.md`, `docs/business-context/PRODUCT_STRATEGY.md`, `docs/technical-context/adr/0008-versionamento-e-congelamento.md`, `docs/technical-context/CODEBASE_GUIDE.md`
+
+Extras: `tests/integration/seed-registry-dev.test.ts`; `EmptyState.description` opcional.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (341) · e2e ✓ (16) · design compliance: sem bloqueantes, 5 ajustes corrigidos
 
 ## Aprendizados
 ### Fase 1
@@ -95,3 +99,26 @@ Arquivos: `src/domain/registry/cnpj.ts`, `src/domain/registry/cnpj.test.ts`, `sr
 - `ClientDialog` usa `defaultValues` + reset ao abrir (`values` ressincronizava e apagava contatos novos); máscara do CNPJ via `Controller`.
 - Microcopy nova a registrar no design.md (fora do perfil do Execution): "Informe a data de fim do desligamento.", "Preencha o contrato.", "Somente a Diretoria geral e o Diretor da BU editam cargos/clientes.", "Deixe a linha inteira vazia…", toast "Grade salva." em T5.
 - Divergências [B] para o PR: datas com `<input type="date">` (Date Picker não instalado); Cargo como Combobox "Cargo · Nível"; histórico do plano mostra só a linha de contrato; sem debounce de 300 ms na prévia (KpiCard não é região live).
+### Fase 5
+- Clientes: CNPJ validado por dígitos verificadores, único entre não arquivados (índice parcial `$type: 'null'`); `duplicate_cnpj` devolve o nome do cliente (`details.clientName`) para a mensagem exata.
+- Seed de cadastros FICTÍCIOS (`scripts/seed-registry-dev.ts`): só fora de produção, idempotente (não roda se já houver cargo), usa os serviços (mesma validação e auditoria). Testado.
+- Docs atualizados: BUSINESS_LOGIC §1 (custo do prestador), features/cadastros-base.md, PRODUCT_STRATEGY (D2, D3, D7, D8 resolvidas), ADR-0008 (emenda: revisão por ano fiscal), CODEBASE_GUIDE (coleções novas).
+- `mode: 'onTouched'` (correção da premissa, via compliance): revalida a cada digitação em qualquer campo já tocado, não só após erro. Formalizar em feedback-states.md via `/cortex:design-update`: "on blur na primeira vez; depois revalida on change; sempre no submit".
+- `@axe-core/playwright` não instalado: a verificação "axe sem violações em T1, T3 e T5" do design.md fica pendente (dependência nova; decidir no PR/QA).
+
+## GATE 5 — Pre-PR (01/12/2026)
+- [x] Fases 1–5 ✓ com GATE VERDE registrado
+- [x] build, test (341), typecheck, lint e e2e (16) passando no estado atual da branch
+- [x] Aprendizados de cada fase registrados
+- [x] Nenhum arquivo de architecture.md pulado (perfil techlead: sem `⏸ fora do perfil`)
+- [x] Sem MODO SOLO (design.md com GATE-D, PM liberou)
+- Divergências [B] a declarar no PR (≥ 3 → avisar o Designer antes do merge):
+  1. Datas com `<input type="date">` nativo (Date Picker do catálogo não instalado)
+  2. Cargo do prestador como Combobox único "Cargo · Nível"
+  3. Histórico do plano do prestador mostra só a linha de contrato
+  4. MonthlyGrid: div nativa com scrollbar estilizada no lugar do ScrollArea; colunas de 128px; com 7+ dígitos a célula ativa corta 1 dígito
+  5. Formulários em `mode: 'onTouched'` (feedback-states diz "on blur")
+  6. Voltar/avançar do navegador durante a edição não pergunta antes de descartar (beforeunload cobre recarregar/fechar)
+  7. Prévia dos KPIs sem debounce de 300 ms
+  8. Callout de cópia na página do ano criado; microcopy nova (ver Fases 3–4)
+- QA de design: obrigatório → `design.implementation = "ready-for-qa"`

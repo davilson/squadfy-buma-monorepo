@@ -59,7 +59,7 @@ export function ClientsTable({
       {clients.length === 0 ? (
         <EmptyState
           title="Nenhum cliente cadastrado"
-          description="Cadastre o cliente da BU para usar nas propostas."
+          description={canEdit ? 'Cadastre o cliente da BU para usar nas propostas.' : undefined}
           action={canEdit ? <Button onClick={() => open(null)}>Novo cliente</Button> : undefined}
         />
       ) : (

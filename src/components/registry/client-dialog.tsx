@@ -30,6 +30,8 @@ import { callAction } from './call-action'
 import { applyServerErrors } from './form-errors'
 import type { ActionResponse, ClientRow } from './types'
 
+const MAX_CONTACTS = 30
+
 const contact = z.object({
   name: z
     .string()
@@ -58,7 +60,9 @@ const schema = z.object({
     .min(1, 'Informe a razão social.')
     .max(200, 'Use no máximo 200 caracteres.'),
   cnpj: z.string().trim().refine(isValidCnpj, 'CNPJ inválido. Confira os 14 dígitos.'),
-  contacts: z.array(contact).max(30),
+  contacts: z
+    .array(contact)
+    .max(MAX_CONTACTS, `Limite de ${MAX_CONTACTS} contatos. Remova um para adicionar outro.`),
 })
 type Values = z.infer<typeof schema>
 
@@ -97,11 +101,21 @@ export function ClientDialog({
       name: editing?.name ?? '',
       legalName: editing?.legalName ?? '',
       cnpj: editing?.cnpj ?? '',
-      contacts: editing?.contacts.map((c) => ({ name: c.name, email: c.email ?? '', phone: c.phone ?? '', role: c.role ?? '' })) ?? [],
+      contacts:
+        editing?.contacts.map((c) => ({
+          name: c.name,
+          email: c.email ?? '',
+          phone: c.phone ?? '',
+          role: c.role ?? '',
+        })) ?? [],
     }),
     [editing],
   )
-  const form = useForm<Values>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: initial })
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    mode: 'onTouched',
+    defaultValues: initial,
+  })
   useEffect(() => {
     if (open) form.reset(initial)
   }, [open, initial, form])
@@ -205,6 +219,8 @@ export function ClientDialog({
                 return (
                   <div
                     key={f.id}
+                    role="group"
+                    aria-label={`Contato ${i + 1}`}
                     className="flex flex-col gap-3 rounded-lg border border-border p-3"
                   >
                     <Field data-invalid={!!ce?.name || undefined}>
@@ -225,6 +241,7 @@ export function ClientDialog({
                         <Input
                           id={id('email')}
                           type="email"
+                          placeholder="Opcional"
                           {...register(`contacts.${i}.email`)}
                           aria-invalid={!!ce?.email || undefined}
                           aria-describedby={ce?.email ? `${id('email')}-error` : undefined}
@@ -235,7 +252,13 @@ export function ClientDialog({
                       </Field>
                       <Field>
                         <FieldLabel htmlFor={id('phone')}>Telefone</FieldLabel>
-                        <Input id={id('phone')} type="tel" {...register(`contacts.${i}.phone`)} />
+                        <Input
+                          id={id('phone')}
+                          type="tel"
+                          placeholder="Opcional"
+                          maxLength={40}
+                          {...register(`contacts.${i}.phone`)}
+                        />
                       </Field>
                     </div>
                     <Field>
@@ -243,6 +266,7 @@ export function ClientDialog({
                       <Input
                         id={id('role')}
                         placeholder="Compras, financeiro…"
+                        maxLength={80}
                         {...register(`contacts.${i}.role`)}
                       />
                     </Field>
@@ -251,7 +275,17 @@ export function ClientDialog({
                       variant="ghost"
                       size="sm"
                       className="self-start"
-                      onClick={() => contacts.remove(i)}
+                      aria-label={`Remover contato ${i + 1}`}
+                      onClick={() => {
+                        contacts.remove(i)
+                        // Foco não cai no body: vai para o próximo contato ou para "Adicionar contato".
+                        requestAnimationFrame(() =>
+                          (
+                            document.getElementById(`contact-${i}-name`) ??
+                            document.getElementById('client-add-contact')
+                          )?.focus(),
+                        )
+                      }}
                     >
                       Remover contato
                     </Button>
@@ -262,10 +296,20 @@ export function ClientDialog({
                 type="button"
                 variant="outline"
                 className="self-start"
+                id="client-add-contact"
+                disabled={contacts.fields.length >= MAX_CONTACTS}
+                aria-describedby={
+                  contacts.fields.length >= MAX_CONTACTS ? 'client-contacts-limit' : undefined
+                }
                 onClick={() => contacts.append({ name: '', email: '', phone: '', role: '' })}
               >
                 Adicionar contato
               </Button>
+              {contacts.fields.length >= MAX_CONTACTS || e.contacts?.root?.message ? (
+                <p id="client-contacts-limit" className="text-caption text-muted-foreground">
+                  Limite de {MAX_CONTACTS} contatos. Remova um para adicionar outro.
+                </p>
+              ) : null}
             </FieldSet>
           </FieldGroup>
           <SheetFooter className="flex-row justify-end gap-2">

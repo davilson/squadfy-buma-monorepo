@@ -103,10 +103,20 @@ Verificar com regra de lint (`no-restricted-imports` ou `eslint-plugin-boundarie
 | Coleção | Campos principais | Índices | Regras |
 |---|---|---|---|
 | `user_profiles` | `email` (lower), `authUserId?`, `name?`, `role`, `buIds[]`, `status` (`invited`/`active`/`deactivated`), `invitedBy`, `invitedAt`, `activatedAt?`, `archivedAt?`, `version` | `email` único; `authUserId` único parcial; `status`; `(role, status)` | Perfil e BUs **fora** dos claims do Better Auth, lidos a cada requisição; sem delete |
-| `business_units` | `name`, `slug`, `archivedAt?`, `version` | `slug` único | Só leitura + seed neste épico; sem delete |
+| `business_units` | `name`, `slug` (imutável), `directorProfileId?`, `archivedAt?`, `version` | `slug` único | CRUD pela Diretoria geral (epic-002); arquivar bloqueado com prestador ativo/em contratação; sem delete |
 | `audit_events` | `at`, `actorId?`, `actorEmail?`, `origin` (`screen`/`agent`/`system`), `mcpClient?`, `action`, `entity`, `entityId`, **`buIds: ObjectId[]`** (união das BUs de antes e depois), `before`, `after`, `requestId`, `idempotencyKey?` | `(at, _id)`; `(buIds, at)`; `(origin, at)`; `(actorId, at)` | Append-only (update/delete bloqueados no model); `buIds` escopa a consulta do Diretor da BU (vê o evento se tocar qualquer BU sua, além dos próprios eventos); `before/after` com redaction de campos sensíveis; `system` = seed/jobs |
 | `access_locks` | `_id` (nome do guarda, ex.: `general_directors`), `seq` | só `_id` | Documento-guarda contra write skew: o serviço faz `$inc` no guarda dentro da transação antes de contar Diretorias gerais ativas, forçando WriteConflict entre transações concorrentes (o `withTransaction` re-tenta e relê). Garante "sempre há uma Diretoria geral ativa". Acesso só via `accessLocksRepo` |
 | Better Auth | `user`, `session`, `account`, `verification` | gerenciados pela lib | Desativar um perfil apaga as `session` do usuário na mesma transação |
+
+### Implementadas no epic-002 (cadastros)
+
+| Coleção | Campos principais | Índices | Regras |
+|---|---|---|---|
+| `positions` | `name`, `level` (`junior`/`mid`/`senior`), `key` (nome normalizado + nível) | `key` único parcial (`archivedAt` null) | Catálogo global; arquivar bloqueado com prestador ativo |
+| `cost_items` | `name`, `type` (`tool`/`benefit`), `vendor?`, `notes?` | `(type, name)` | Catálogo global. **Nenhuma chave pode conter "benefit"** (regex de redaction) |
+| `providers` | `name`, `email?`, `positionId`, `buId`, `status` (`active`/`hiring`/`offboarded`), `startDate?`, `endDate?` | `(buId, status, name)`, `(positionId, status)` | Desligado exige data de fim; meses após ela ficam vazios |
+| `clients` | `name`, `legalName`, `cnpj` (14 dígitos), `contacts[]` | `cnpj` único parcial (não arquivados) | CNPJ validado pelos dígitos verificadores |
+| `bu_goal_plans` · `reference_price_plans` · `cost_item_price_plans` · `provider_plans` | entidade (`buId` / `tableId` / `costItemId` / `providerId`), `fiscalYear`, `revision`, `isCurrent`, `supersededAt`, `origin`, `createdBy` + payload (grades de 12 `Cents`) | `(entidade, ano, revisão)` único; `(entidade, ano)` único parcial `isCurrent: true` | Plugin `year-plan`: append-only exceto supersede (ADR-0008, emenda). `provider_plans.contract` é sensível (redigido em log e auditoria) |
 
 Convenções (plugin `src/server/db/plugins/base.ts`): `createdAt/updatedAt`, `version` para controle otimista (update com versão desatualizada → `conflict`), `archivedAt` em vez de delete, `strict: 'throw'`.
 
