@@ -8,7 +8,7 @@
 > - **Custo do perfil genérico = média da BU da proposta.**
 > Se você está trabalhando nesta feature, atualize este arquivo conforme progride.
 
-## FASE 1 — Domínio de precificação [Pendente]
+## FASE 1 — Domínio de precificação [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/domain/pricing/components.ts`, `src/domain/pricing/period.ts`, `src/domain/pricing/squad-cost.ts`, `src/domain/pricing/component-pricing.ts`, `src/domain/pricing/proposal-pricing.ts`, `src/domain/pricing/rounding.ts`, `src/domain/pricing/reference-sanity.ts`, `src/domain/pricing/fte.ts`, `src/domain/pricing/defaults.ts`, `src/domain/pricing/period.test.ts`, `src/domain/pricing/squad-cost.test.ts`, `src/domain/pricing/component-pricing.test.ts`, `src/domain/pricing/proposal-pricing.test.ts`, `src/domain/pricing/rounding.test.ts`, `src/domain/pricing/reference-sanity.test.ts`, `src/domain/pricing/fte.test.ts`, `src/domain/pricing/mybar-2027.reference.test.ts`, `tests/fixtures/reference/mybar-2027.ts`, `src/domain/shared/ids.ts`, `src/domain/shared/errors.ts`
@@ -17,6 +17,13 @@ Arquivos: `src/domain/pricing/components.ts`, `src/domain/pricing/period.ts`, `s
 - Fallback de ano e `cost_not_available` no custo do Squad.
 - Política de arredondamento isolada.
 - Caso MyBar **provisório** (paridade pendente da planilha).
+
+Extras: `src/server/services/errors.ts` (mensagens dos 9 códigos novos, pois o mapa é exaustivo).
+Aprendizados:
+- O alerta de referência só é calculado quando o contexto traz `referencePrice`. O servidor omite o lookup para quem não tem `person.salary.view` (context regra 11), então o dado nem existe no resultado.
+- O teste de paridade usa `it.runIf(parity === 'confirmed')` + `it.todo`. Quando a planilha chegar, basta trocar o fixture.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · test ✓ (394 + 1 skip/1 todo da paridade MyBar)
 
 ## FASE 2 — Domínio da proposta [Pendente]
 > Agents: nenhum · Skill: nenhuma
