@@ -45,6 +45,7 @@ export function GridActionBar({
   onSave,
   onDiscard,
   notice,
+  unit = 'cell',
 }: {
   id: string
   changedCount: number
@@ -54,6 +55,8 @@ export function GridActionBar({
   onDiscard: () => void
   /** Aviso não bloqueante (ex.: valores colados além de dezembro). */
   notice?: string | null
+  /** `cell` (grades: "N células alteradas") ou `change` (tabelas e formulários: "N alterações"). */
+  unit?: 'cell' | 'change'
 }) {
   const online = useOnline()
   const bar = useRef<HTMLDivElement>(null)
@@ -69,7 +72,9 @@ export function GridActionBar({
   const disabledReason = !online
     ? 'Sem conexão. Alterações não serão salvas até reconectar.'
     : errors.length > 0
-      ? 'Corrija as células com valor inválido.'
+      ? unit === 'cell'
+        ? 'Corrija as células com valor inválido.'
+        : 'Corrija os campos com valor inválido.'
       : changedCount === 0
         ? 'Nenhuma alteração para salvar.'
         : null
@@ -88,12 +93,16 @@ export function GridActionBar({
         <div className="flex flex-wrap items-center gap-3">
           {changedCount > 0 ? (
             <StatusBadge tone="info">
-              {plural(changedCount, 'célula alterada', 'células alteradas')}
+              {unit === 'cell'
+                ? plural(changedCount, 'célula alterada', 'células alteradas')
+                : plural(changedCount, 'alteração', 'alterações')}
             </StatusBadge>
           ) : null}
           {errors.length > 0 ? (
             <span className="text-sm text-status-crit-foreground">
-              {plural(errors.length, 'célula com valor inválido', 'células com valor inválido')}
+              {unit === 'cell'
+                ? plural(errors.length, 'célula com valor inválido', 'células com valor inválido')
+                : plural(errors.length, 'campo com valor inválido', 'campos com valor inválido')}
             </span>
           ) : null}
         </div>

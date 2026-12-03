@@ -52,6 +52,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'client.create': 'Cadastrou cliente',
   'client.update': 'Alterou cliente',
   'client.archive': 'Arquivou cliente',
+  'pricing_defaults.save': 'Salvou padrões de precificação',
+  'pricing_defaults.copy_year': 'Criou padrões de precificação do ano a partir do anterior',
 }
 
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
@@ -95,4 +97,13 @@ export const PROVIDER_STATUS_TONE: Record<
   active: 'ok',
   hiring: 'info',
   offboarded: 'neutral',
+}
+
+/** Tipos de componente da proposta (design.md › Microcopy). */
+export const COMPONENT_KIND_LABELS: Record<'squad' | 'infra' | 'licenses' | 'vendors' | 'media_other', string> = {
+  squad: 'Squad',
+  infra: 'Infra e cloud',
+  licenses: 'Licenças e ferramentas',
+  vendors: 'Fornecedores e terceiros',
+  media_other: 'Mídia e outros',
 }

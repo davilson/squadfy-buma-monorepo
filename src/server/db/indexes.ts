@@ -7,6 +7,7 @@ import { costItemModel } from './models/cost-item'
 import { costItemPricePlanModel } from './models/cost-item-price-plan'
 import { businessUnitModel } from './models/business-unit'
 import { positionModel } from './models/position'
+import { pricingDefaultPlanModel } from './models/pricing-default-plan'
 import { providerModel } from './models/provider'
 import { providerPlanModel } from './models/provider-plan'
 import { referencePricePlanModel } from './models/reference-price-plan'
@@ -28,6 +29,7 @@ export async function syncAllIndexes(): Promise<void> {
       costItemPricePlanModel(conn),
       providerPlanModel(conn),
       clientModel(conn),
+      pricingDefaultPlanModel(conn),
     ].map((m) => m.syncIndexes()),
   )
 }

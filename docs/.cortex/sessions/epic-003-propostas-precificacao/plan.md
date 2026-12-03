@@ -39,12 +39,25 @@ Aprendizados:
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · test ✓ (425 + 1 skip/1 todo)
 
-## FASE 3 — Padrões de precificação (D5/D6) [Pendente]
+## FASE 3 — Padrões de precificação (D5/D6) [Completada ✅]
 > Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
 
 Arquivos: `src/server/db/models/pricing-default-plan.ts`, `src/server/repositories/pricing-defaults.ts`, `src/server/services/pricing-defaults.ts`, `src/server/services/dto/pricing-defaults.ts`, `src/server/db/indexes.ts`, `src/app/(app)/cadastros/precificacao/page.tsx`, `src/app/(app)/cadastros/precificacao/actions.ts`, `src/app/(app)/cadastros/precificacao/loading.tsx`, `src/app/(app)/cadastros/_lib/registry.ts`, `src/components/registry/pricing-defaults-form.tsx`, `tests/integration/pricing-defaults.test.ts`, `tests/e2e/pricing-defaults.spec.ts`
 
 - Grade anual com revisão (plugin `year-plan`), cópia N → N+1 e aba "Precificação" em Cadastros (T8).
+
+Extras:
+- `src/app/(app)/cadastros/precificacao/error.tsx`.
+- `src/components/registry/grid-action-bar.tsx`: prop `unit`, rótulo "N alterações".
+- `src/components/registry/types.ts`.
+- `src/lib/labels.ts`: `COMPONENT_KIND_LABELS` e ações de auditoria.
+
+Aprendizados:
+- O histórico não é grade mensal, então ganhou um Sheet em lista próprio, com os textos do epic-002.
+- Depois de salvar, o formulário remonta com a revisão nova (key = ano + revisão). A barra fica em "Salvando…" até o refresh, e o foco volta a "Editar padrões" via sessionStorage.
+- O design.md diz que o conflito de T8 é um AlertDialog "como no epic-002". Na verdade o epic-002 usa toast; segui o design.md.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (433 + 1 skip/1 todo) · e2e ✓ (2 novos + 7 de Cadastros) · design compliance: 0 bloqueantes, 9 ajustes corrigidos; 8 observações (textos novos para registrar no design.md, GridActionBar ampliada, role do Alert) vão para o `/cortex:design-update`
 
 ## FASE 4 — Backend de propostas [Pendente]
 > Agents: nenhum · Skill: nenhuma
