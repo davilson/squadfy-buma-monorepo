@@ -25,13 +25,19 @@ Aprendizados:
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · test ✓ (394 + 1 skip/1 todo da paridade MyBar)
 
-## FASE 2 — Domínio da proposta [Pendente]
+## FASE 2 — Domínio da proposta [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/domain/proposal/status.ts`, `src/domain/proposal/approval.ts`, `src/domain/proposal/renewal.ts`, `src/domain/proposal/validity.ts`, `src/domain/proposal/submission.ts`, `src/domain/proposal/snapshot.ts`, `src/domain/proposal/status.test.ts`, `src/domain/proposal/approval.test.ts`, `src/domain/proposal/renewal.test.ts`, `src/domain/proposal/validity.test.ts`, `src/domain/proposal/submission.test.ts`, `src/domain/proposal/snapshot.test.ts`
 
 - Máquina de estados (regra 14), comentário obrigatório, Δ de renovação, validade e bloqueios de envio.
 - Snapshot com a invariante "recalcular do snapshot = resultado gravado".
+
+Aprendizados:
+- O snapshot guarda também os **preços de referência** usados (além da revisão da tabela). Sem eles, o alerta de referência não seria reproduzível. É um superconjunto do `VersionSnapshot` da arquitetura.
+- Validade compara dias civis em UTC: a data é gravada à meia-noite UTC.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · test ✓ (425 + 1 skip/1 todo)
 
 ## FASE 3 — Padrões de precificação (D5/D6) [Pendente]
 > Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
