@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-const plural = (n: number) => (n === 1 ? '1 célula' : `${n} células`)
+const plural = (n: number, unit: 'cell' | 'change') =>
+  unit === 'cell' ? (n === 1 ? '1 célula' : `${n} células`) : n === 1 ? '1 alteração' : `${n} alterações`
 
 /**
  * Confirmação "Descartar alterações?" — usada pelo botão da GridActionBar e ao sair da tela
@@ -24,10 +25,13 @@ export function useDiscardGuard({
   dirty,
   changedCount,
   onDiscard,
+  unit = 'cell',
 }: {
   dirty: boolean
   changedCount: number
   onDiscard: () => void
+  /** `change` para tabelas e formulários ("N alterações"), como a GridActionBar. */
+  unit?: 'cell' | 'change'
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -68,7 +72,7 @@ export function useDiscardGuard({
         <AlertDialogHeader>
           <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
           <AlertDialogDescription>
-            Você alterou {plural(changedCount)} e não salvou.
+            {unit === 'cell' ? `Você alterou ${plural(changedCount, unit)} e não salvou.` : `Você fez ${plural(changedCount, unit)} e não salvou.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

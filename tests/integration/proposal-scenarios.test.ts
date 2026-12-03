@@ -30,7 +30,7 @@ describe('proposalScenariosService', () => {
     await savePrimary(director, proposalId, squadAndInfra(cost.providerId, cost.position.id))
     await expect(
       proposalScenariosService.save(director, { ...r, scenarioId: r.d.primaryScenarioId, components: [] }),
-    ).rejects.toMatchObject({ code: 'conflict' })
+    ).rejects.toMatchObject({ code: 'conflict', details: { savedBy: 'Bia Diretora', savedAt: expect.any(String) } })
   })
 
   it('desconto maior que o valor sem imposto é recusado', async () => {
@@ -101,7 +101,8 @@ describe('proposalScenariosService', () => {
     const { director, proposalId, cost } = await proposalWorld()
     const before = await ref(director, proposalId)
     const sim = await proposalScenariosService.simulate(director, { proposalId, components: squadAndInfra(cost.providerId, cost.position.id) })
-    expect(sim.totals.grossCents).toBe(27_975_000)
+    expect(sim.summary?.totals.grossCents).toBe(27_975_000)
+    expect(sim.components[0]?.items[0]?.costCents).toBe(13_920_000)
     expect((await ref(director, proposalId)).expectedRev).toBe(before.expectedRev)
   })
 

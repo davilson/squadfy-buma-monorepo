@@ -58,6 +58,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-muted: var(--chart-muted);
 
   --color-sidebar: var(--background);
   --color-sidebar-foreground: var(--foreground);
@@ -122,6 +123,8 @@
   --chart-3: #c026d3;
   --chart-4: #2563eb;
   --chart-5: #1e40af;
+  /* DS: orçado, rascunho, perdida, custo na cascata (design-system.md › Gráficos e séries) */
+  --chart-muted: #525252;
 
   --radius: 8px;
 }
@@ -188,6 +191,22 @@
   font-family: var(--font-jetbrains-mono);
   font-size: 32px;
   line-height: 40px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* DS: badges (design-system.md › Tipografia) */
+@utility text-badge {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+/* DS: destaque único (margem do resumo e do cenário) — design-system.md › Tipografia */
+@utility text-kpi-lg {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 44px;
+  line-height: 52px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

@@ -24,6 +24,13 @@ export interface E2E {
   bu(name: string): Promise<string>
   /** Cria perfil; com `login`, cria usuário + sessão e injeta o cookie no navegador. */
   person(opts: { email: string; name: string; role: Role; buIds?: string[]; status?: Status; login?: boolean }): Promise<Seeded>
+  /** Cliente ativo direto no banco (dados fictícios). */
+  client(name: string): Promise<string>
+  /**
+   * Mundo de custo fictício (ADR-011): cargo + pessoa ativa da BU com plano anual de contrato
+   * (sem itens) e meta de margem da BU no ano. Contrato R$ 8.400/mês → custo R$ 9.100,00/mês.
+   */
+  costWorld(opts: { buId: string; year: number; person: string; position: string; contractCents?: number; marginTargetBp?: number }): Promise<{ positionId: string; providerId: string }>
 }
 
 const client = new MongoClient(E2E_MONGO_URI)
@@ -45,6 +52,36 @@ async function seedHelpers(db: Db, context: BrowserContext): Promise<E2E> {
   const t = ctx.test
   return {
     db,
+    async client(name) {
+      const { insertedId } = await db.collection('clients').insertOne({
+        name,
+        legalName: `${name} Ltda.`,
+        cnpj: String(10_000_000_000_000 + Math.floor(Math.random() * 1_000_000_000)).padStart(14, '0'),
+        contacts: [],
+        version: 0,
+        archivedAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      return insertedId.toHexString()
+    },
+    async costWorld({ buId, year, person, position, contractCents = 840_000, marginTargetBp = 3_500 }) {
+      const now = new Date()
+      const base = { version: 0, archivedAt: null, createdAt: now, updatedAt: now }
+      const pos = await db.collection('positions').insertOne({ name: position, level: 'senior', key: `${position.toLowerCase()}|senior`, ...base })
+      const prov = await db.collection('providers').insertOne({ name: person, email: null, positionId: pos.insertedId, buId: new ObjectId(buId), status: 'active', startDate: null, endDate: null, ...base })
+      const plan = { fiscalYear: year, revision: 1, isCurrent: true, supersededAt: null, reason: null, createdBy: null, origin: 'system', createdAt: now }
+      await db.collection('provider_plans').insertOne({ providerId: prov.insertedId, buId: new ObjectId(buId), contract: Array(12).fill(contractCents), items: Array.from({ length: 12 }, () => []), ...plan })
+      const thr = (ok: number, warn: number) => ({ ok, warn })
+      await db.collection('bu_goal_plans').insertOne({
+        buId: new ObjectId(buId),
+        revenue: Array(12).fill(0),
+        marginTargetBp,
+        thresholds: { margin: thr(3500, 3000), occupancy: thr(8000, 7000), revenue: thr(9000, 7500), overdue: thr(5_000_000, 20_000_000) },
+        ...plan,
+      })
+      return { positionId: pos.insertedId.toHexString(), providerId: prov.insertedId.toHexString() }
+    },
     async bu(name) {
       const { insertedId } = await db.collection('business_units').insertOne({
         name,

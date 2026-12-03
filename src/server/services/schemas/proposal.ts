@@ -151,5 +151,7 @@ export const ListProposalsInput = z.object({
   clientId: objectId.nullable().default(null),
   search: z.string().trim().max(120).default(''),
   billingModel: z.enum(BILLING_MODELS).nullable().default(null),
+  /** Contadores Ganhas/Perdidas do kanban abrem a Lista filtrada pelo ano fiscal do desfecho. */
+  outcomeYear: fiscalYearSchema.nullable().default(null),
 })
 export type ListProposalsInput = z.input<typeof ListProposalsInput>

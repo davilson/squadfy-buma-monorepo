@@ -102,9 +102,9 @@ Prazo âncora: **início do ano fiscal 2027**. As propostas e metas de 2027 prec
 | D1 | Layout da planilha de realizado: só horas por pessoa e projeto, ou também custos? | `product.md` |
 | ~~D2~~ | **Resolvida 01/12/2026:** itens de custo (ferramenta/benefício) com preço por pessoa por mês e vínculo mensal por prestador; sem campo de reajuste (muda-se a grade). Ver [brainstorm](brainstorm/epic-002-cadastros-base-2026-12-01.md) | Entrevista |
 | ~~D3~~ | **Resolvida 01/12/2026:** todos são PJ; contrato mensal + 13ª nota em dezembro igual ao contrato de dezembro; custo mensal diluído (anual ÷ 12) | Entrevista |
-| D4 | Desconto incide sobre o valor sem imposto (antes do gross-up)? | Tela MyBar |
-| D5 | Alíquota de imposto é fixa (20%) ou por componente, cliente ou regime? Efeito da reforma tributária (CBS/IBS) a partir de 2027 | Tela MyBar + [Tendências](INDUSTRY_TRENDS.md) |
-| D6 | Markup padrão por componente ou livre por proposta? Há piso? | Entrevista |
+| ~~D4~~ | **Resolvida 01/12/2026:** o desconto incide antes do gross-up, sobre o valor sem imposto; pode ser em % ou em R$. Ver [BUSINESS_LOGIC §2](../technical-context/BUSINESS_LOGIC.md) | Tela MyBar |
+| ~~D5~~ | **Resolvida 01/12/2026:** alíquota padrão de 20% por ano fiscal, em grade com revisão, editável por componente na proposta; ano sem padrão herda do último ano anterior. Regime tributário, CBS/IBS e alíquota por cliente ficam fora por ora | Tela MyBar + [Tendências](INDUSTRY_TRENDS.md) |
+| ~~D6~~ | **Resolvida 01/12/2026:** markup padrão por tipo de componente e por ano fiscal, editável na proposta; sem piso. O controle é o alerta de margem abaixo da meta e o comentário obrigatório na aprovação | Entrevista |
 | ~~D7~~ | **Resolvida 01/12/2026:** tabela de referência por ano fiscal, 12 meses por cargo e nível; o ano novo nasce de uma cópia com reajuste % opcional | `product.md` |
 | ~~D8~~ | **Resolvida 01/12/2026:** 160 h fixas | `product.md` |
 | D9 | Diretor de uma BU vê salário completo de pessoa compartilhada com outra BU? | `product.md` |

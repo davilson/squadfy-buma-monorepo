@@ -35,6 +35,7 @@ export interface ProposalVersion {
   snapshot: VersionSnapshot | null
   outcome: VersionOutcome | null
   rev: number
+  updatedBy: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -76,6 +77,7 @@ const toDomain = (d: ProposalVersionDoc): ProposalVersion => ({
   snapshot: d.snapshot ?? null,
   outcome: d.outcome ?? null,
   rev: d.rev,
+  updatedBy: d.updatedBy ? d.updatedBy.toHexString() : null,
   createdAt: d.createdAt,
   updatedAt: d.updatedAt,
 })

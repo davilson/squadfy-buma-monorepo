@@ -31,10 +31,15 @@ Em todas, o servidor resolve um `Actor { userId, role, buIds, origin, mcpClient?
 |---|---|
 | Cadastros | `upsertBusinessUnit`, `setBuGoal`, `upsertPerson`, `addPersonCostTerm`, `upsertRole`, `draftPriceTable`, `publishPriceTable`, `upsertTool`, `upsertClient` |
 | Alocação | `setAllocation`, `registerOverallocationException` |
-| Propostas | `createProposal`, `updateProposalDraft`, `addComponent`, `upsertItem`, `createScenario`, `useScenario`, `submitForApproval`, `approveProposal`, `rejectProposal`, `setProposalStatus`, `markWon`, `markLost`, `generateDeck` |
+| Cadastros › Precificação | `savePricingDefaults`, `copyPricingDefaultsYear`, `loadPricingDefaultsHistory` (`cadastros/precificacao/actions.ts`; escrita com `pricing.edit`) |
+| Propostas | `createProposal`, `loadRenewalCandidates` (`propostas/actions.ts`) |
+| Proposta (detalhe) | `updateProposalHeader`, `saveDecreaseReason`, `archiveProposal`, `submitProposal`, `approveProposal`, `rejectProposal`, `reviseProposal`, `markProposalSent`, `markProposalNegotiating`, `markProposalWon`, `markProposalLost` (`propostas/(detalhe)/[id]/actions.ts`) |
+| Proposta › Precificação | `saveScenario`, `simulateScenario`, `addScenario` (vazio ou duplicado via `fromScenarioId`), `renameScenario`, `setPrimaryScenario`, `archiveScenario` (`propostas/(detalhe)/[id]/precificacao/actions.ts`) |
 | Projetos | `startProject`, `registerAmendment`, `registerInvoice`, `registerPayment`, `uploadActuals`, `confirmActualsImport`, `undoActualsImport` |
 | Agentes | `confirmPendingAction`, `rejectPendingAction`, `revokeMcpSession` |
 | Usuários | `inviteUser`, `updateUserRole` |
+
+As ações de proposta chamam `proposalsService`, `proposalScenariosService` e `proposalWorkflowService`; as de padrões chamam `pricingDefaultsService`. Escritas de proposta usam controle otimista: `expectedVersion` no cabeçalho e nas transições, `expectedRev` nos cenários. O deck (`generateDeck`) fica para um épico próprio (D11).
 
 ## Ferramentas MCP
 
@@ -78,7 +83,12 @@ Entradas validadas por Zod; saídas incluem contexto (`marginBase: 'net_of_tax'`
 | `forbidden` | Perfil sem permissão (não revela se o recurso existe em outra BU) |
 | `validation_error` | Zod; inclui caminho do campo |
 | `invalid_transition` | Transição de status não permitida |
-| `margin_below_target_comment_required` | Aprovação abaixo da meta sem comentário |
+| `comment_required` | Aprovação abaixo da meta ou sem meta, reprovação ou perda com motivo "outro" sem comentário |
+| `submission_blocked` | Envio com bloqueios (sem custo, `cost_not_available`, cliente inativo, probabilidade/validade ausentes, motivo de renovação com Δ < 0) |
+| `cost_not_available` | Item do Squad sem custo em nenhum ano ou sem prestador ativo do cargo na BU |
+| `discount_exceeds_value` / `invalid_tax_rate` | Desconto maior que o valor antes do desconto; alíquota fora de [0, 100%) |
+| `scenario_limit` / `primary_scenario_required` | Mais de 4 cenários ativos; operação que deixaria a versão sem principal |
+| `version_frozen` | Escrita em versão já congelada |
 | `overallocation` | Alocação > 100% sem exceção |
 | `conflict` | Versão desatualizada (controle otimista por `version`) |
 | `requires_confirmation` | Ação crítica via agente |

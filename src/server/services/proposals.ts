@@ -371,6 +371,7 @@ export const proposalsService = {
     const won = outcomeIn('won')
     const lost = outcomeIn('lost')
 
+    const outcomeYearOf = new Map(all.map((p) => [p.id as string, p.outcome?.at.getUTCFullYear() ?? null]))
     const search = input.search.toLocaleLowerCase('pt-BR')
     const filtered = cards.filter((c) => {
       if (input.scope === 'open' && !(isOpen(c.status) && !c.archived)) return false
@@ -381,6 +382,7 @@ export const proposalsService = {
       if (input.status && c.status !== input.status) return false
       if (input.clientId && c.clientId !== input.clientId) return false
       if (input.billingModel && c.billingModel !== input.billingModel) return false
+      if (input.outcomeYear && (c.status === 'won' || c.status === 'lost') && outcomeYearOf.get(c.id) !== input.outcomeYear) return false
       if (search && !`${c.title} ${c.clientName}`.toLocaleLowerCase('pt-BR').includes(search)) return false
       return true
     })

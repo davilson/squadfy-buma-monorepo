@@ -26,6 +26,8 @@ export interface SquadItemDTO {
   missing: boolean
   /** Anos que usaram o custo de um ano anterior. Não revela valor. */
   fallbackYears: number[]
+  /** Ano de onde veio o custo nos meses com fallback (badge "Custo de AAAA"). Não revela valor. */
+  fallbackSourceYear: number | null
   /** Só com permissão: custo no período e custo mensal por ano (tooltip "Varia por ano"). */
   costCents?: number
   monthlyByYear?: { year: number; sourceYear: number | null; monthlyCents: number | null }[]
@@ -97,6 +99,11 @@ const totalsOf = (r: RoundedCascade): TotalsDTO => ({
 })
 
 const ZERO: TotalsDTO = { costCents: 0, markupCents: 0, discountCents: 0, netCents: 0, taxCents: 0, grossCents: 0, profitCents: 0 } as TotalsDTO
+
+function fallbackSource(item: ItemResult | undefined): number | null {
+  const years = (item?.months ?? []).filter((m) => m.sourceYear !== null && m.sourceYear !== m.year).map((m) => m.sourceYear as number)
+  return years.length > 0 ? Math.max(...years) : null
+}
 
 function monthlyByYear(item: ItemResult) {
   const seen = new Map<number, { year: number; sourceYear: number | null; monthlyCents: number | null }>()
@@ -189,6 +196,7 @@ export function serializeScenario(
             periodLabel: label,
             missing: ir?.missing ?? false,
             fallbackYears: [...(ir?.fallbackYears ?? [])],
+            fallbackSourceYear: fallbackSource(ir),
           }
           if (canSee && ir) {
             dto.costCents = ir.costCents

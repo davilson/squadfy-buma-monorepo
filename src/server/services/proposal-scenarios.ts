@@ -11,6 +11,7 @@ import { proposalVersionsRepo, type ProposalVersion, type Scenario } from '@/ser
 import type { Proposal } from '@/server/repositories/proposals'
 import { positionsRepo } from '@/server/repositories/positions'
 import { providersRepo } from '@/server/repositories/providers'
+import { profileNames } from './authors'
 import { canSeeContract } from './dto/provider'
 import { serializeScenario, serializeSummary, type PricingSummaryDTO, type ScenarioDTO } from './dto/proposal'
 import { pricingDefaultsService } from './pricing-defaults'
@@ -89,6 +90,21 @@ const assertUniqueName = (scenarios: readonly Scenario[], name: string, except?:
 
 const activeOf = (scenarios: readonly Scenario[]) => scenarios.filter((s) => s.archivedAt === null)
 
+/** Conflito de `rev`: relança com quem salvou a versão e quando (D11 cita o nome da pessoa). */
+async function withConflictWho<T>(versionId: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (error) {
+    if (!(error instanceof DomainError) || error.code !== 'conflict') throw error
+    const v = await proposalVersionsRepo.findById(versionId)
+    const names = await profileNames()
+    throw new DomainError('conflict', error.message, {
+      savedBy: v?.updatedBy ? (names.get(v.updatedBy) ?? null) : null,
+      savedAt: (v?.updatedAt ?? new Date()).toISOString(),
+    })
+  }
+}
+
 export interface EditorOptionsDTO {
   people: { id: string; name: string; positionId: string; positionLabel: string; status: 'active' | 'hiring' }[]
   positions: { id: string; label: string }[]
@@ -105,7 +121,7 @@ export const proposalScenariosService = {
     const next: Scenario = { ...current, components: await toComponents(p, input.components) }
     const { result, canSee } = await priceDraft(actor, p, v, next)
     const summary = serializeSummary(result, canSee)
-    const saved = await withTransaction(async (session) => {
+    const saved = await withConflictWho(v.id, () => withTransaction(async (session) => {
       const after = await proposalVersionsRepo.saveScenarios(
         v.id,
         input.expectedRev,
@@ -138,18 +154,21 @@ export const proposalScenariosService = {
         { session },
       )
       return after
-    })
+    }))
     const names = await nameMaps([p.buId])
     return { rev: saved.rev, scenario: serializeScenario(actor, p.buId, next, result, periodOf(p), names) }
   },
 
-  /** Prévia da edição: calcula no servidor sem gravar (o client nunca recebe custo sem permissão). */
-  async simulate(actor: Actor, raw: SimulateScenarioInput): Promise<PricingSummaryDTO> {
+  /**
+   * Prévia da edição: calcula no servidor sem gravar e devolve o cenário já serializado conforme a
+   * permissão (o client nunca recebe custo por pessoa sem `person.salary.view`).
+   */
+  async simulate(actor: Actor, raw: SimulateScenarioInput): Promise<ScenarioDTO> {
     const input = SimulateScenarioInput.parse(raw)
     const { p, v } = await loadEditable(actor, input.proposalId)
     const draft: Scenario = { id: 'simulation', name: 'simulation', isPrimary: false, archivedAt: null, components: await toComponents(p, input.components) }
-    const { result, canSee } = await priceDraft(actor, p, v, draft)
-    return serializeSummary(result, canSee)
+    const { result } = await priceDraft(actor, p, v, draft)
+    return serializeScenario(actor, p.buId, draft, result, periodOf(p), await nameMaps([p.buId]))
   },
 
   async add(actor: Actor, raw: AddScenarioInput): Promise<{ scenarioId: string }> {
