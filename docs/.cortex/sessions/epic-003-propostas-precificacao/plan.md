@@ -1,0 +1,78 @@
+# Plan: epic-003-propostas-precificacao
+
+> Gerado pelo Execution Mode (Tech Lead) em 03/12/2026 a partir de `architecture.md` e `design/design.md` (GATE-D aprovado, PM liberou, QA de design obrigatório).
+> Branch: `feat/epic-003-propostas-precificacao`. Um commit por fase com GATE VERDE (lint + typecheck + testes; build e E2E nas fases de UI).
+> Baseline (main, 03/12/2026): lint ✓ · typecheck ✓ · test ✓ (341).
+> Decisões de 03/12/2026, já aplicadas na spec:
+> - **Caso MyBar provisório.** Os valores documentados entram no fixture e a paridade fica pendente até a planilha chegar.
+> - **Custo do perfil genérico = média da BU da proposta.**
+> Se você está trabalhando nesta feature, atualize este arquivo conforme progride.
+
+## FASE 1 — Domínio de precificação [Pendente]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/domain/pricing/components.ts`, `src/domain/pricing/period.ts`, `src/domain/pricing/squad-cost.ts`, `src/domain/pricing/component-pricing.ts`, `src/domain/pricing/proposal-pricing.ts`, `src/domain/pricing/rounding.ts`, `src/domain/pricing/reference-sanity.ts`, `src/domain/pricing/fte.ts`, `src/domain/pricing/defaults.ts`, `src/domain/pricing/period.test.ts`, `src/domain/pricing/squad-cost.test.ts`, `src/domain/pricing/component-pricing.test.ts`, `src/domain/pricing/proposal-pricing.test.ts`, `src/domain/pricing/rounding.test.ts`, `src/domain/pricing/reference-sanity.test.ts`, `src/domain/pricing/fte.test.ts`, `src/domain/pricing/mybar-2027.reference.test.ts`, `tests/fixtures/reference/mybar-2027.ts`, `src/domain/shared/ids.ts`, `src/domain/shared/errors.ts`
+
+- Cascata por componente (D4: desconto antes do gross-up), totais, três leituras de margem, distância da meta, FTE e alertas.
+- Fallback de ano e `cost_not_available` no custo do Squad.
+- Política de arredondamento isolada.
+- Caso MyBar **provisório** (paridade pendente da planilha).
+
+## FASE 2 — Domínio da proposta [Pendente]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/domain/proposal/status.ts`, `src/domain/proposal/approval.ts`, `src/domain/proposal/renewal.ts`, `src/domain/proposal/validity.ts`, `src/domain/proposal/submission.ts`, `src/domain/proposal/snapshot.ts`, `src/domain/proposal/status.test.ts`, `src/domain/proposal/approval.test.ts`, `src/domain/proposal/renewal.test.ts`, `src/domain/proposal/validity.test.ts`, `src/domain/proposal/submission.test.ts`, `src/domain/proposal/snapshot.test.ts`
+
+- Máquina de estados (regra 14), comentário obrigatório, Δ de renovação, validade e bloqueios de envio.
+- Snapshot com a invariante "recalcular do snapshot = resultado gravado".
+
+## FASE 3 — Padrões de precificação (D5/D6) [Pendente]
+> Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
+
+Arquivos: `src/server/db/models/pricing-default-plan.ts`, `src/server/repositories/pricing-defaults.ts`, `src/server/services/pricing-defaults.ts`, `src/server/services/dto/pricing-defaults.ts`, `src/server/db/indexes.ts`, `src/app/(app)/cadastros/precificacao/page.tsx`, `src/app/(app)/cadastros/precificacao/actions.ts`, `src/app/(app)/cadastros/precificacao/loading.tsx`, `src/app/(app)/cadastros/_lib/registry.ts`, `src/components/registry/pricing-defaults-form.tsx`, `tests/integration/pricing-defaults.test.ts`, `tests/e2e/pricing-defaults.spec.ts`
+
+- Grade anual com revisão (plugin `year-plan`), cópia N → N+1 e aba "Precificação" em Cadastros (T8).
+
+## FASE 4 — Backend de propostas [Pendente]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `src/server/db/models/proposal.ts`, `src/server/db/models/proposal-version.ts`, `src/server/repositories/proposals.ts`, `src/server/repositories/proposal-versions.ts`, `src/server/services/cost-inputs.ts`, `src/server/services/proposals.ts`, `src/server/services/proposal-scenarios.ts`, `src/server/services/proposal-workflow.ts`, `src/server/services/schemas/proposal.ts`, `src/server/services/dto/proposal.ts`, `src/server/authz/actions.ts`, `src/server/authz/policy.ts`, `src/server/authz/nav.ts`, `src/server/audit/redact.ts`, `tests/integration/proposals.test.ts`, `tests/integration/proposal-scenarios.test.ts`, `tests/integration/proposal-workflow.test.ts`, `tests/permissions/proposals.test.ts`
+
+- `proposal.view`.
+- Resolução de custos em lote, com média da BU da proposta.
+- Serviços e simulação.
+- `serializeProposalVersion`, que omite custo por pessoa e alerta de referência sem `person.salary.view`.
+- Transações e auditoria.
+
+## FASE 5 — UI: lista, nova proposta, cabeçalho e Resumo [Pendente]
+> Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
+
+Arquivos: `src/app/(app)/propostas/layout.tsx`, `src/app/(app)/propostas/page.tsx`, `src/app/(app)/propostas/loading.tsx`, `src/app/(app)/propostas/error.tsx`, `src/app/(app)/propostas/actions.ts`, `src/app/(app)/propostas/nova/page.tsx`, `src/app/(app)/propostas/[id]/layout.tsx`, `src/app/(app)/propostas/[id]/page.tsx`, `src/app/(app)/propostas/[id]/actions.ts`, `src/components/proposals/proposals-table.tsx`, `src/components/proposals/proposals-kanban.tsx`, `src/components/proposals/proposal-card.tsx`, `src/components/proposals/proposal-status-badge.tsx`, `src/components/proposals/validity-badge.tsx`, `src/components/proposals/proposal-header-form.tsx`, `src/components/proposals/renewal-fields.tsx`, `src/components/proposals/version-history.tsx`, `src/components/proposals/decision-timeline.tsx`, `src/components/proposals/submit-dialog.tsx`, `src/components/proposals/approve-dialog.tsx`, `src/components/proposals/reject-dialog.tsx`, `src/components/proposals/lost-dialog.tsx`, `src/components/proposals/won-dialog.tsx`, `src/components/proposals/margin-readings.tsx`, `src/components/proposals/pricing-alerts.tsx`, `src/lib/labels.ts`
+
+- Telas T1–T5 e diálogos D1–D5, D8, D10 e D12.
+- O `approve-dialog` é o ApprovalDecisionPanel + D12.
+
+## FASE 6 — UI: Precificação e Cenários [Pendente]
+> Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
+
+Arquivos: `src/app/(app)/propostas/[id]/precificacao/page.tsx`, `src/app/(app)/propostas/[id]/precificacao/actions.ts`, `src/app/(app)/propostas/[id]/cenarios/page.tsx`, `src/components/proposals/scenario-tabs.tsx`, `src/components/proposals/component-editor.tsx`, `src/components/proposals/squad-items-table.tsx`, `src/components/proposals/squad-item-dialog.tsx`, `src/components/proposals/direct-costs-table.tsx`, `src/components/proposals/pricing-cascade.tsx`, `src/components/proposals/scenario-comparison.tsx`
+
+- Telas T6 e T7 e diálogos D6, D7, D9 e D11.
+- Prévia via Server Action de simulação.
+- GridActionBar.
+- Modo congelado e modo leitura.
+
+## FASE 7 — Seed, E2E, acessibilidade e docs [Pendente]
+> Agents: nenhum · Skill: nenhuma
+
+Arquivos: `scripts/seed.ts`, `tests/e2e/proposals.spec.ts`, `package.json` (`@axe-core/playwright`), `docs/technical-context/BUSINESS_LOGIC.md`, `docs/technical-context/adr/0010-precificacao-markup-por-componente.md`, `docs/technical-context/adr/0008-versionamento-e-congelamento.md`, `docs/technical-context/API_SPECIFICATION.md`, `docs/technical-context/CODEBASE_GUIDE.md`, `docs/business-context/PRODUCT_STRATEGY.md`, `docs/business-context/features/propostas-precificacao.md`
+
+- Seed fictício: padrões 2026/2027 e propostas em rascunho e aprovada.
+- E2E: rascunho → aprovada → ganha, e perdida.
+- axe em T1, T5, T6 e T7.
+- Docs e emendas das ADRs.
+
+## Pendências fora deste plano
+- **Paridade MyBar:** valores exatos da planilha. Bloqueia a homologação da Fase 2 do produto, não o PR.
+- **`/cortex:design-update`:** ApprovalDecisionPanel, rótulos novos, GridActionBar ampliada e `--chart-discount` (perfil Designer/Tech Lead, sessão separada).
+- **Regra de agregação mínima**, que vale também para a simulação. Precisa existir antes de habilitar os perfis Gestor e Leitura.
