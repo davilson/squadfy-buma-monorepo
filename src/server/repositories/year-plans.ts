@@ -117,6 +117,29 @@ export function createYearPlanRepo<Doc extends YearPlanDocBase, P>(cfg: {
       return docs.map(toPlan)
     },
 
+    /**
+     * Revisões vigentes de todos os anos até `maxYear` (inclusive). Usado pelo fallback de ano das
+     * propostas: sem custo no ano, vale o último ano anterior com custo (epic-003, regra 4).
+     */
+    async currentUpTo(
+      maxYear: number,
+      entityIds: readonly string[],
+      opts: Opts = {},
+    ): Promise<YearPlan<P>[]> {
+      if (entityIds.length === 0) return []
+      const M = await cfg.model()
+      const docs = await M.find(
+        filter({
+          isCurrent: true,
+          fiscalYear: { $lte: maxYear },
+          [cfg.entityField]: { $in: entityIds.map(toObjectId) },
+        }),
+      )
+        .session(opts.session ?? null)
+        .lean<Doc[]>()
+      return docs.map(toPlan)
+    },
+
     /** Todas as revisões de (entidade, ano), da mais nova para a mais antiga. */
     async history(entityId: string, year: number, opts: Opts = {}): Promise<YearPlan<P>[]> {
       const M = await cfg.model()

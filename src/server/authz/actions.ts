@@ -20,6 +20,8 @@ export const ACTIONS = {
   // Cadastros (épico 002): BUs/metas/tabela de referência seguem em pricing.edit
   'registry.view': 'Ver cadastros',
   'registry.edit': 'Editar cadastros (prestadores, cargos, itens, clientes)',
+  // Propostas (épico 003): ver o funil e o detalhe; editar/aprovar/desfecho já existiam
+  'proposal.view': 'Ver propostas',
 } as const
 
 export type Action = keyof typeof ACTIONS

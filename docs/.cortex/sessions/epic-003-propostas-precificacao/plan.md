@@ -59,7 +59,7 @@ Aprendizados:
 
 Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (433 + 1 skip/1 todo) · e2e ✓ (2 novos + 7 de Cadastros) · design compliance: 0 bloqueantes, 9 ajustes corrigidos; 8 observações (textos novos para registrar no design.md, GridActionBar ampliada, role do Alert) vão para o `/cortex:design-update`
 
-## FASE 4 — Backend de propostas [Pendente]
+## FASE 4 — Backend de propostas [Completada ✅]
 > Agents: nenhum · Skill: nenhuma
 
 Arquivos: `src/server/db/models/proposal.ts`, `src/server/db/models/proposal-version.ts`, `src/server/repositories/proposals.ts`, `src/server/repositories/proposal-versions.ts`, `src/server/services/cost-inputs.ts`, `src/server/services/proposals.ts`, `src/server/services/proposal-scenarios.ts`, `src/server/services/proposal-workflow.ts`, `src/server/services/schemas/proposal.ts`, `src/server/services/dto/proposal.ts`, `src/server/authz/actions.ts`, `src/server/authz/policy.ts`, `src/server/authz/nav.ts`, `src/server/audit/redact.ts`, `tests/integration/proposals.test.ts`, `tests/integration/proposal-scenarios.test.ts`, `tests/integration/proposal-workflow.test.ts`, `tests/permissions/proposals.test.ts`
@@ -69,6 +69,24 @@ Arquivos: `src/server/db/models/proposal.ts`, `src/server/db/models/proposal-ver
 - Serviços e simulação.
 - `serializeProposalVersion`, que omite custo por pessoa e alerta de referência sem `person.salary.view`.
 - Transações e auditoria.
+
+Extras:
+- `src/server/services/proposal-pricing.ts`: módulo interno que calcula ao vivo ou a partir do snapshot, monta o snapshot e os nomes.
+- `src/server/repositories/year-plans.ts`: `currentUpTo`, usado no fallback de ano.
+- `src/server/db/indexes.ts`.
+- `tests/setup/proposals.ts`: mundo de proposta e CNPJ válido.
+
+Movidos:
+- `src/server/authz/nav.ts` (item "Propostas") vai para a Fase 5. O link precisa da rota `/propostas`, que ainda não existe.
+- `src/server/audit/redact.ts`: revisado, sem mudança. O valor do contrato é `grossCents`, e os testes confirmam que a auditoria não mascara o valor nem leva custo por pessoa.
+
+Aprendizados:
+- O alerta de referência é calculado só quando o actor tem `person.salary.view`. Sem permissão, nem o lookup é carregado.
+- No rascunho vivo, um cenário pode ficar incalculável quando o custo cai e o desconto em R$ passa do valor. O DTO devolve `summary: null` + `pricingError`, e o envio bloqueia com `pricing_error`.
+- O teste de permissão confirmou o risco aceito da Nota 3 do design.md: com uma pessoa no Squad, o agregado é igual ao custo dela. Só afeta Gestor e Leitura.
+- O Mongoose 9 marca `new: true` como obsoleto; usar `returnDocument: 'after'`.
+
+Status: ✓ concluída — GATE VERDE: lint ✓ · typecheck ✓ · build ✓ · test ✓ (473 + 1 skip/1 todo) · design compliance: n/a (fase sem UI)
 
 ## FASE 5 — UI: lista, nova proposta, cabeçalho e Resumo [Pendente]
 > Agents: design-compliance-checker (diff de UI) · Skill: nenhuma
