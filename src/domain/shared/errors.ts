@@ -22,6 +22,15 @@ export const DOMAIN_ERROR_CODES = [
   'duplicate_position',
   'duplicate_slug',
   'invalid_thresholds',
+  'cost_not_available',
+  'discount_exceeds_value',
+  'invalid_tax_rate',
+  'item_outside_period',
+  'scenario_limit',
+  'primary_scenario_required',
+  'submission_blocked',
+  'comment_required',
+  'version_frozen',
 ] as const
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number]

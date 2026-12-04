@@ -25,6 +25,8 @@ const EXPECTED: Record<Action, Record<Role, 'Sim' | 'Própria BU' | 'Atribuídas
   // Cadastros (épico 002, decisão 01/12/2026)
   'registry.view':        { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Própria BU', viewer: 'Não' },
   'registry.edit':        { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Não', viewer: 'Não' },
+  // Propostas (épico 003, decisão 01/12/2026): ver segue o escopo do dashboard
+  'proposal.view':        { general_director: 'Sim', bu_director: 'Própria BU', manager: 'Própria BU', viewer: 'Própria BU' },
 }
 
 const MINE = '0000000000000000000000aa'
@@ -85,8 +87,9 @@ describe('matriz de permissões (perfil × ação)', () => {
   })
 
   it('navegação: só módulos permitidos (regra 15)', () => {
-    expect(navForActor(fakeActor('general_director')).map((n) => n.href)).toEqual(['/cadastros', '/agentes/auditoria', '/usuarios'])
-    expect(navForActor(fakeActor('bu_director', [MINE])).map((n) => n.href)).toEqual(['/cadastros', '/agentes/auditoria'])
-    expect(navForActor(fakeActor('viewer', [MINE]))).toEqual([])
+    expect(navForActor(fakeActor('general_director')).map((n) => n.href)).toEqual(['/propostas', '/cadastros', '/agentes/auditoria', '/usuarios'])
+    expect(navForActor(fakeActor('bu_director', [MINE])).map((n) => n.href)).toEqual(['/propostas', '/cadastros', '/agentes/auditoria'])
+    // Leitura vê só Propostas (epic-003: proposal.view segue o escopo do dashboard)
+    expect(navForActor(fakeActor('viewer', [MINE])).map((n) => n.href)).toEqual(['/propostas'])
   })
 })

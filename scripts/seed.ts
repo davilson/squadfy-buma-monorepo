@@ -1,6 +1,7 @@
 /**
  * Seed idempotente: BU Heineken + primeira Diretoria geral (convite) a partir de BOOTSTRAP_ADMIN_EMAIL.
- * Fora de produção, também cria cadastros FICTÍCIOS (scripts/seed-registry-dev.ts).
+ * Fora de produção, também cria cadastros e propostas FICTÍCIOS (scripts/seed-registry-dev.ts e
+ * scripts/seed-proposals-dev.ts).
  * Rodar: pnpm db:seed (lê .env.local). Pode rodar quantas vezes quiser.
  */
 import { randomUUID } from 'node:crypto'
@@ -13,6 +14,7 @@ import { withTransaction } from '@/server/db/transaction'
 import { getEnv } from '@/server/env'
 import { businessUnitsRepo } from '@/server/repositories/business-units'
 import { userProfilesRepo } from '@/server/repositories/user-profiles'
+import { seedProposalsDev } from './seed-proposals-dev'
 import { seedRegistryDev } from './seed-registry-dev'
 
 async function main() {
@@ -78,7 +80,10 @@ async function main() {
   })
 
   const admin = await userProfilesRepo.findByEmail(adminEmail)
-  if (admin) await seedRegistryDev(admin, bu)
+  if (admin) {
+    await seedRegistryDev(admin, bu)
+    await seedProposalsDev(admin, bu)
+  }
 }
 
 main()

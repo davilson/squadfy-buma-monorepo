@@ -21,10 +21,15 @@ squadfy-buma-monorepo/
 │   │   │   │   └── auditoria/    # auditoria (filtro Tela/Agente e período); servidor MCP e confirmações (planejado)
 │   │   │   ├── saude/            # (planejado) Saúde da BU (dashboard)
 │   │   │   ├── consolidado/      # (planejado) Visão consolidada (Diretoria geral)
-│   │   │   ├── propostas/        # (planejado) kanban/lista, [id], [id]/cenarios, [id]/decisao
+│   │   │   ├── propostas/        # funil de propostas (epic-003); layout checa proposal.view
+│   │   │   │   ├── (lista)/      # lista e kanban por status, filtros de status e cliente
+│   │   │   │   ├── nova/         # nova proposta (cabeçalho + renovação)
+│   │   │   │   └── (detalhe)/[id]/   # Resumo: cabeçalho, versões, decisões e ações do funil
+│   │   │   │       ├── precificacao/ # editor do cenário com a cascata (?cenario=)
+│   │   │   │       └── cenarios/     # comparação dos cenários da versão atual
 │   │   │   ├── alocacao/         # (planejado) mapa de capacidade
 │   │   │   ├── projetos/         # (planejado) lista, [id] (faturamento, time, realizado, aditivos)
-│   │   │   ├── cadastros/        # (planejado) tabela de referência, pessoas, cargos, ferramentas, clientes, BUs e metas
+│   │   │   ├── cadastros/        # BUs e metas, cargos, tabela de referência, itens, prestadores, clientes; precificacao/ (padrões por ano, D5/D6)
 │   │   │   └── realizado/        # (planejado) importação mensal
 │   │   └── api/
 │   │       ├── auth/[...all]/route.ts    # Better Auth
@@ -36,8 +41,8 @@ squadfy-buma-monorepo/
 │   │   ├── shared/               # DomainError tipado, IDs (branded types)
 │   │   ├── money/                # (planejado) Cents, Bp, decimal.js, arredondamento, parse/format
 │   │   ├── cost/                 # (planejado) custo da pessoa, custo médio do cargo
-│   │   ├── pricing/              # (planejado) componentes, markup, desconto, gross-up, margens
-│   │   ├── proposal/             # (planejado) máquina de estados, regras de aprovação, snapshot
+│   │   ├── pricing/              # componentes, período, custo do Squad (fallback de ano), cascata (D4), margens, arredondamento, alerta de referência, padrões, FTE
+│   │   ├── proposal/             # máquina de estados, aprovação, renovação, validade, bloqueios de envio, snapshot
 │   │   ├── allocation/           # (planejado) sobrealocação, rateio, ociosidade, previsão
 │   │   ├── billing/              # (planejado) cronogramas por modelo de contrato, aging
 │   │   ├── actuals/              # (planejado) validação de planilha, margem real
@@ -65,7 +70,7 @@ squadfy-buma-monorepo/
 │   ├── integration/              # serviços + Mongo (replSet em memória)
 │   ├── permissions/              # matriz perfil × ação × campo (tela e MCP)
 │   ├── e2e/                      # Playwright (Mongo em memória + next dev isolado)
-│   └── fixtures/reference/       # (planejado) casos de referência da planilha (MyBar 2027 etc.)
+│   └── fixtures/reference/       # casos de referência da planilha (provider-cost; mybar-2027 provisório)
 ├── docker-compose.yml            # mongo:7 em replica set rs0 para dev
 ├── amplify.yml                   # (planejado) build do Amplify
 └── .github/workflows/ci.yml      # (planejado)
@@ -92,11 +97,11 @@ Verificar com regra de lint (`no-restricted-imports` ou `eslint-plugin-boundarie
 
 **Agente:** `POST /api/mcp` → validação do token OAuth (Better Auth) → `Actor{origin:'agent', mcpClient}` → ferramenta (Zod) → **mesmo serviço** → resultado com contexto. Ação crítica → `PendingAction` → confirmação → execução.
 
-**Proposta ganha:** serviço `proposals.markWon` → transação: status `won` + cria `project` + `allocations(reserved)` + `installments` + auditoria.
+**Proposta ganha:** hoje `proposalWorkflowService.markWon` grava, na transação, status `won`, data e versão final + decisão + auditoria. Na Fase 3: + cria `project` + `allocations(reserved)` + `installments`.
 
 ## Coleções MongoDB (previstas)
 
-`business_units`, `bu_goals`, `clients`, `roles`, `reference_price_tables` (versões), `people`, `person_cost_terms` (vigências), `tools`, `tax_rates` (vigências, se D5 confirmar), `allocations`, `proposals`, `proposal_versions` (componentes, cenários, snapshot), `projects`, `contract_amendments`, `installments`, `actuals_imports`, `actuals_entries`, `pending_actions`, `audit_events`, `idempotency_keys`, `jobs`, além das coleções do Better Auth.
+`business_units`, `bu_goals`, `clients`, `roles`, `reference_price_tables` (versões), `people`, `person_cost_terms` (vigências), `tools`, `pricing_default_plans` (padrões por ano, D5/D6), `allocations`, `proposals`, `proposal_versions` (cenários e snapshot), `projects`, `contract_amendments`, `installments`, `actuals_imports`, `actuals_entries`, `pending_actions`, `audit_events`, `idempotency_keys`, `jobs`, além das coleções do Better Auth.
 
 ### Já implementadas (epic-001)
 
@@ -117,6 +122,14 @@ Verificar com regra de lint (`no-restricted-imports` ou `eslint-plugin-boundarie
 | `providers` | `name`, `email?`, `positionId`, `buId`, `status` (`active`/`hiring`/`offboarded`), `startDate?`, `endDate?` | `(buId, status, name)`, `(positionId, status)` | Desligado exige data de fim; meses após ela ficam vazios |
 | `clients` | `name`, `legalName`, `cnpj` (14 dígitos), `contacts[]` | `cnpj` único parcial (não arquivados) | CNPJ validado pelos dígitos verificadores |
 | `bu_goal_plans` · `reference_price_plans` · `cost_item_price_plans` · `provider_plans` | entidade (`buId` / `tableId` / `costItemId` / `providerId`), `fiscalYear`, `revision`, `isCurrent`, `supersededAt`, `origin`, `createdBy` + payload (grades de 12 `Cents`) | `(entidade, ano, revisão)` único; `(entidade, ano)` único parcial `isCurrent: true` | Plugin `year-plan`: append-only exceto supersede (ADR-0008, emenda). `provider_plans.contract` é sensível (redigido em log e auditoria) |
+
+### Implementadas no epic-003 (propostas e precificação)
+
+| Coleção | Campos principais | Índices | Regras |
+|---|---|---|---|
+| `proposals` | `buId`, `clientId`, `title`, `billingModel` (`monthly_allocation`/`fixed_scope`/`hour_bank`), `startYear`, `startMonth` (0–11), `durationMonths` (1–60), `winProbabilityBp?`, `validUntil?`, `links`, `renewal?` (`proposal` + `proposalId` ou `manual` + `label` + `previousGrossCents`), `decreaseReason?`, `status`, `currentVersionId`, `currentVersionNumber`, `ownerProfileId`, `outcome?`, `decisions[]` | `(buId, status, updatedAt)`, `clientId`, `renewal.proposalId` | `basePlugin` + `noDeletePlugin`; só `draft` é arquivada; `decisions[]` append-only. **Nenhuma chave pode conter "contract"** (redaction): o valor do contrato é `grossCents` |
+| `proposal_versions` | `proposalId`, `number`, `scenarios[]` (`id`, `name`, `isPrimary`, `archivedAt?`, `components[]` com `markupBp`, `discount`, `taxRateBp`, `squadItems[]`, `directCosts[]`), `defaultsRef`, `frozenAt?`, `snapshot?`, `outcome?` (`approved`/`rejected`/`superseded`), `rev`, `updatedBy` | `(proposalId, number)` único | 1–4 cenários ativos, 1 principal. Congelada no envio: depois só `outcome` muda (`version_frozen`). `rev` = controle otimista. O snapshot tem custo por pessoa: nunca vai para auditoria nem DTO sem `person.salary.view` |
+| `pricing_default_plans` | entidade constante `global`, `fiscalYear`, `revision`, `isCurrent`, payload `{ taxRateBp, markupBp: { squad, infra, licenses, vendors, media_other } }` | como as demais grades `year-plan` | Plugin `year-plan` (D5/D6). Substitui o `tax_rates` previsto. Ano sem padrões herda do anterior; sem nenhum, 20% / 50% |
 
 Convenções (plugin `src/server/db/plugins/base.ts`): `createdAt/updatedAt`, `version` para controle otimista (update com versão desatualizada → `conflict`), `archivedAt` em vez de delete, `strict: 'throw'`.
 

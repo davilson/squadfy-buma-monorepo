@@ -33,6 +33,17 @@ export const ERROR_MESSAGES: Record<DomainErrorCode | 'internal_error', string> 
     'Já existe esse cargo com esse nível. Escolha outro nível ou edite o cargo existente.',
   duplicate_slug: 'Já existe uma BU com esse identificador. Escolha outro.',
   invalid_thresholds: 'Revise os limites do semáforo: o de Atenção não pode passar do de No alvo.',
+  cost_not_available:
+    'Uma pessoa ou perfil não tem custo cadastrado. Escolha outro perfil ou cadastre o plano em Cadastros › Prestadores.',
+  discount_exceeds_value: 'Desconto maior que o valor sem imposto. Reduza o desconto.',
+  invalid_tax_rate: 'Informe um imposto menor que 100%.',
+  item_outside_period: 'A pessoa termina depois do fim da proposta. Ajuste os meses.',
+  scenario_limit: 'Limite de 4 cenários por versão. Arquive um cenário para criar outro.',
+  primary_scenario_required: 'O cenário principal não pode ser arquivado. Defina outro principal antes.',
+  submission_blocked: 'A proposta ainda não pode ser enviada. Resolva os itens indicados e tente de novo.',
+  comment_required: 'Escreva um comentário para registrar a decisão.',
+  version_frozen:
+    'Esta versão está congelada desde o envio para aprovação. Revise a proposta para criar uma nova versão.',
   internal_error: 'Algo deu errado do nosso lado. Tente de novo em instantes.',
 }
 

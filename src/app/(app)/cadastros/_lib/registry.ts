@@ -15,7 +15,8 @@ export interface RegistryTabDef {
 
 /**
  * Abas implementadas, na ordem do protótipo (Tabela de referência · Prestadores · Cargos ·
- * Itens de custo · Clientes · BUs e metas). Só entram as já entregues (regra 15 do epic-001).
+ * Itens de custo · Clientes · BUs e metas), mais Precificação (epic-003). Só entram as já entregues
+ * (regra 15 do epic-001).
  */
 export const REGISTRY_TABS: readonly RegistryTabDef[] = [
   {
@@ -29,6 +30,7 @@ export const REGISTRY_TABS: readonly RegistryTabDef[] = [
   { href: '/cadastros/itens', label: 'Itens de custo', yearly: true, scopedByBu: false },
   { href: '/cadastros/clientes', label: 'Clientes', yearly: false, scopedByBu: false },
   { href: '/cadastros/bus', label: 'BUs e metas', yearly: true, scopedByBu: true },
+  { href: '/cadastros/precificacao', label: 'Precificação', yearly: true, scopedByBu: false },
 ]
 
 /** `?ano=` válido ou o ano corrente (ano fiscal = ano civil). */

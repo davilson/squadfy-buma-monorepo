@@ -29,25 +29,51 @@ custoHora      = custoAnual ÷ 12 ÷ 160    // D8: 160 h fixas; arredonda só no
 
 ## 2. Precificação da proposta (`domain/pricing`)
 
-Por **componente** (`squad`, `infra`, `licenses`, `vendors`, `media_other`):
+Revisado em 03/12/2026 (epic-003, decisões D4, D5 e D6). Cálculo interno em `Decimal`, sem arredondar valores intermediários.
+
+Por **componente** (`squad`, `infra`, `licenses`, `vendors`, `media_other`; no máximo 1 de cada por cenário), cada um com `markupBp`, desconto (`{ kind: 'bp' | 'cents', value }`) e `taxRateBp` próprios:
 
 ```
-custoItem(squad)    = custoMensal × dedicaçãoBp/10000 × meses
+custoItem(squad)    = Σ_{m ∈ meses do item} custoMensal(item, ano fiscal de m) × dedicaçãoBp/10000
+custoDireto         = monthly: valor × meses da proposta · one_time: valor
 custoComponente     = Σ custoItem + Σ custosDiretos
 semImpostoBruto     = custoComponente × (1 + markupBp/10000)
-semImposto          = semImpostoBruto − desconto                 // D4: confirmar ordem
-contrato            = semImposto ÷ (1 − impostoBp/10000)          // gross-up
+desconto            = semImpostoBruto × descontoBp/10000      // ou o valor em R$ (cents)
+semImposto          = semImpostoBruto − desconto               // D4: desconto ANTES do gross-up
+contrato            = semImposto ÷ (1 − impostoBp/10000)       // gross-up
 imposto             = contrato − semImposto
 lucroBruto          = semImposto − custoComponente
 ```
 
-Totais da proposta = soma dos componentes. Margens (sobre os totais):
+- Restrições: `desconto ≤ semImpostoBruto` (senão `discount_exceeds_value`); `0 ≤ impostoBp < 10000` (senão `invalid_tax_rate`).
+- No modelo e nos DTOs, o valor do contrato é `grossCents` e o valor sem imposto é `netCents`. Nenhuma chave contém `contract`, porque o redactor da auditoria mascara essas chaves.
+
+### Custo mensal do item do Squad
+
+- **Prestador nomeado** (só da BU da proposta): custo mensal diluído do ano fiscal do mês (§1).
+- **Perfil genérico ou vaga a contratar:** média do custo mensal dos prestadores `active` do cargo + nível **da BU da proposta**. Não depende de quem abre a proposta e nunca mistura BUs (decisão de 03/12/2026: a média global permitia deduzir, por subtração, o custo de pessoas de outras BUs). Sem prestador ativo do cargo na BU → `cost_not_available`.
+- **Ano sem custo cadastrado:** o mês usa o custo do **último ano fiscal anterior com custo**, com alerta "custo de AAAA não cadastrado; usando AAAA−n". Sem nenhum ano com custo → `cost_not_available` no item, e a proposta não pode ser enviada.
+
+### Padrões de precificação (D5/D6)
+
+- Grade por ano fiscal com revisão (`pricing_default_plans`, plugin `year-plan`): alíquota padrão e markup padrão por tipo de componente. Editada em Cadastros › Precificação por quem tem `pricing.edit`; o ano N+1 nasce de cópia do N.
+- Valores iniciais: alíquota 20% (2.000 bp) e markup 50% (5.000 bp) em todos os componentes.
+- O componente copia o padrão do ano fiscal do mês de início ao ser criado e passa a ser editável. Mudar o padrão depois não altera propostas existentes.
+- Ano sem padrões herda do último ano anterior com padrões; sem nenhum, usa 20% / 50%.
+- **Sem piso de markup** (D6). O controle é o alerta de margem abaixo da meta e o comentário obrigatório na aprovação.
+
+### Totais, margens e arredondamento
+
+Totais do cenário = soma dos componentes. Margens (sobre os totais):
 
 | Leitura | Fórmula | Uso |
 |---|---|---|
-| **Margem s/ valor sem imposto** | lucroBruto ÷ semImposto | **Comparada à meta da BU** |
+| **Margem s/ valor sem imposto** | lucroBruto ÷ semImposto | **Comparada à meta da BU** do ano fiscal do mês de início; distância em pp |
 | Margem s/ contrato | lucroBruto ÷ contrato | Informativa |
 | Markup efetivo | lucroBruto ÷ custo | Informativa ("markup não é margem") |
+
+- FTE do cenário = Σ (dedicação × meses do item) ÷ duração.
+- **Arredondamento** isolado em `src/domain/pricing/rounding.ts`. Política vigente `per_value`: cada valor exibido é arredondado do `Decimal` exato, e o total vem da soma exata (não da soma dos arredondados). A alternativa `per_component` já existe; a escolha final é fixada pelo caso de referência MyBar 2027.
 
 **Caso de referência obrigatório (MyBar 2027):**
 
@@ -61,31 +87,53 @@ Totais da proposta = soma dos componentes. Margens (sobre os totais):
 | Margem s/ sem imposto | | | **33,33%** |
 | Margem s/ contrato | | | 26,67% |
 
-> A tela mostra R$ 1.721.996 e Servidores R$ 105.882: há diferença de R$ 1 por arredondamento. **Descobrir a regra exata de arredondamento da planilha** (por linha, por componente ou no total) antes de fechar o teste. Ver [desafios](ARCHITECTURE_CHALLENGES.md).
+> **Provisório:** `tests/fixtures/reference/mybar-2027.ts` usa os valores acima, só agregados (sem salário individual). A tela mostra R$ 1.721.996 e Servidores R$ 105.882: há diferença de R$ 1 por arredondamento. O teste de paridade centavo a centavo fica pendente (`it.todo`) até chegarem os valores exatos das células da planilha. Ver [desafios](ARCHITECTURE_CHALLENGES.md).
 
-**Alertas:**
-- `margemSemImposto < metaBU` → alerta; aprovação exige comentário.
-- Preço de um item muito distante da tabela de referência do cargo → alerta de sanidade (limiar TO BE COMPLETED).
-- Renovação: `Δ = contrato − contratoAnterior`; se `Δ < 0`, motivo obrigatório antes de enviar.
+**Alertas** (nenhum bloqueia, exceto `cost_not_available` no envio):
+- `margemSemImposto < metaBU` → alerta; aprovação exige comentário. BU sem meta no ano → alerta; aprovação também exige comentário.
+- Custo de ano não cadastrado (fallback de ano).
+- **Referência:** item do Squad com preço implícito mensal (`custoMensal × (1 + markup do Squad)`) mais de **20%** abaixo do preço de referência do cargo + nível no mês (`REFERENCE_DEVIATION_BP = 2000`). Visível só com `person.salary.view` na BU; sem a permissão, o servidor nem calcula.
+- Validade vencendo em até 7 dias ou vencida (só exibição).
+- **Renovação:** `Δ = contrato do cenário principal − contratoAnterior`, em R$ e %. O contrato anterior vem do cenário aprovado da versão final de uma proposta ganha da mesma BU e cliente, ou de nome + valor manual (`previousGrossCents`). Se `Δ < 0`, o motivo é obrigatório antes do envio.
+
+### Versões e cenários
+
+- A proposta tem versões numeradas. A versão 1 nasce com a proposta e um cenário "Completo" principal.
+- Cada versão tem **1 a 4 cenários ativos** e **exatamente 1 principal**. Cenário novo vazio ou duplicado de outro; só cenário não principal pode ser arquivado.
+- Rascunho é vivo: recalcula com os custos vigentes. O cenário é salvo inteiro, com controle otimista (`expectedRev`); edição desatualizada → `conflict`.
+- O envio para aprovação congela a **versão inteira**, com snapshot de todos os cenários ativos ([ADR 0008](adr/0008-versionamento-e-congelamento.md)). Recalcular do snapshot dá o mesmo resultado.
+
+### Privacidade
+
+- Sem `person.salary.view` na BU da proposta, o servidor não serializa custo por pessoa (por item e por mês) nem o alerta de referência. Custos agregados por componente e margens são visíveis a quem vê a proposta (`proposal.view`).
+- A auditoria grava totais e decisões, nunca o snapshot.
 
 ## 3. Estados da proposta (`domain/proposal/status`)
 
 ```
-draft → in_approval → approved → sent → negotiating → won | lost
-in_approval → draft            (reprovada)
-approved|sent|negotiating → in_approval   (mudança de valor)
+draft → in_approval                  (submit: congela a versão)
+in_approval → approved               (approve)
+in_approval → draft                  (reject: versão "rejected"; cria N+1 em rascunho)
+approved → sent → negotiating        (markSent, markNegotiating)
+approved|sent|negotiating → draft    (revise: versão "superseded"; cria N+1 em rascunho)
+sent|negotiating → won               (markWon)
+draft|in_approval|approved|sent|negotiating → lost   (markLost)
 ```
 
-| Transição | Pré-condições | Efeitos |
-|---|---|---|
-| draft → in_approval | Versão válida | **Congela snapshot** ([ADR 0008](adr/0008-versionamento-e-congelamento.md)) |
-| in_approval → approved | Actor = diretor da BU; comentário se margem < meta | — |
-| in_approval → draft | Actor = diretor da BU | — |
-| approved → sent | — | — |
-| * → won | Status ∈ {sent, negotiating} | **Transação:** projeto + alocações reservadas + parcelas |
-| * → lost | Motivo ∈ {preço, escopo, prazo, concorrência, outro} | — |
+`won` e `lost` são finais. Só `draft` pode ser arquivada (`archivedAt`). Mudança de valor depois da aprovação passa por "Revisar" e novo envio.
 
-Validade: `validUntil`; alerta a 7 dias.
+| Transição | Permissão | Pré-condições | Efeitos |
+|---|---|---|---|
+| draft → in_approval | `proposal.edit` | Cenário principal com ≥ 1 componente com custo > 0; nenhum item com `cost_not_available`; cliente ativo; probabilidade e validade preenchidas; motivo se renovação com Δ < 0 (`submission_blocked`) | **Congela a versão** com snapshot de todos os cenários ativos |
+| in_approval → approved | `proposal.approve` (só o Diretor da BU; a Diretoria geral não aprova) | Comentário se margem < meta ou BU sem meta (`comment_required`) | Versão `outcome: approved` |
+| in_approval → draft | `proposal.approve` | Comentário obrigatório | Versão `rejected`; cria N+1 em rascunho |
+| approved → sent → negotiating | `proposal.edit` | — | — |
+| approved\|sent\|negotiating → draft | `proposal.edit` | — | Versão `superseded`; cria N+1 em rascunho |
+| sent\|negotiating → won | `proposal.set_outcome` | — | Grava status, data e versão final. Projeto, alocações e parcelas ficam para a Fase 3 |
+| * → lost | `proposal.set_outcome` | Motivo ∈ {`price`, `scope`, `deadline`, `competition`, `other`}; com `other`, comentário obrigatório | Grava status, data, motivo e versão |
+
+- Cada transição grava `decisions[]` (append-only), status, versão e `audit_events` na mesma transação.
+- Probabilidade de ganho em Bp (0–10.000). Validade (`validUntil`) obrigatória para enviar; alerta a 7 dias e badge "vencida" depois da data, sem mudar o status.
 
 ## 4. Alocação e rateio (`domain/allocation`)
 
@@ -125,7 +173,7 @@ Validade: `validUntil`; alerta a 7 dias.
 ## Invariantes (testar sempre)
 
 1. Σ parcelas de um projeto = valor contratado (centavos exatos).
-2. Proposta `won` ⇒ existe projeto, ≥1 alocação reservada e ≥1 parcela.
+2. Proposta `won` ⇒ existe projeto, ≥1 alocação reservada e ≥1 parcela (a partir da Fase 3; no epic-003, `won` grava só status, data e versão).
 3. Snapshot congelado recalculado = valores gravados.
 4. Σ (rateio + ociosidade) de uma pessoa no mês = custo mensal dela.
 5. Nenhum documento financeiro com `deletedAt`/removido; só `archivedAt` ou reversão.

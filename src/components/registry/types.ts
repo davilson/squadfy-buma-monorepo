@@ -204,3 +204,23 @@ export interface ClientRow {
   archived: boolean
   version: number
 }
+
+export type ComponentKind = 'squad' | 'infra' | 'licenses' | 'vendors' | 'media_other'
+
+export interface PricingDefaultsPayload {
+  taxRateBp: number
+  markups: { kind: ComponentKind; markupBp: number; equivalentMarginBp: number }[]
+}
+
+export interface PricingDefaultsPlan extends PricingDefaultsPayload {
+  fiscalYear: number
+  meta: RevisionMeta
+}
+
+export interface PricingDefaultsView {
+  plan: PricingDefaultsPlan | null
+  years: number[]
+  inheritedFrom: number | null
+  startValues: PricingDefaultsPayload
+  canEdit: boolean
+}

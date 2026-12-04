@@ -31,6 +31,7 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'audit.view': 'all',
     'registry.view': 'all',
     'registry.edit': 'all',
+    'proposal.view': 'all',
   },
   bu_director: {
     'dashboard.view': 'own_bu',
@@ -45,6 +46,7 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'audit.view': 'own_bu',
     'registry.view': 'own_bu',
     'registry.edit': 'own_bu',
+    'proposal.view': 'own_bu',
   },
   manager: {
     'dashboard.view': 'own_bu',
@@ -59,6 +61,7 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'audit.view': 'none',
     'registry.view': 'own_bu',
     'registry.edit': 'none',
+    'proposal.view': 'own_bu',
   },
   viewer: {
     'dashboard.view': 'own_bu',
@@ -73,6 +76,7 @@ export const POLICY: Readonly<Record<Role, Readonly<Record<Action, Scope>>>> = {
     'audit.view': 'none',
     'registry.view': 'none',
     'registry.edit': 'none',
+    'proposal.view': 'own_bu',
   },
 }
 

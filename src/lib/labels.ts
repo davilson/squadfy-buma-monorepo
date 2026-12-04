@@ -52,6 +52,25 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'client.create': 'Cadastrou cliente',
   'client.update': 'Alterou cliente',
   'client.archive': 'Arquivou cliente',
+  'pricing_defaults.save': 'Salvou padrões de precificação',
+  'pricing_defaults.copy_year': 'Criou padrões de precificação do ano a partir do anterior',
+  'proposal.create': 'Criou proposta',
+  'proposal.update': 'Alterou dados gerais da proposta',
+  'proposal.decrease_reason': 'Registrou motivo da redução',
+  'proposal.archive': 'Arquivou proposta',
+  'proposal.scenario_save': 'Salvou cenário',
+  'proposal.scenario_add': 'Criou cenário',
+  'proposal.scenario_rename': 'Renomeou cenário',
+  'proposal.scenario_primary': 'Trocou o cenário principal',
+  'proposal.scenario_archive': 'Arquivou cenário',
+  'proposal.submit': 'Enviou proposta para aprovação',
+  'proposal.approve': 'Aprovou proposta',
+  'proposal.reject': 'Reprovou proposta',
+  'proposal.revise': 'Revisou proposta',
+  'proposal.mark_sent': 'Marcou proposta como enviada',
+  'proposal.mark_negotiating': 'Marcou proposta em negociação',
+  'proposal.mark_won': 'Marcou proposta como ganha',
+  'proposal.mark_lost': 'Marcou proposta como perdida',
 }
 
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
@@ -95,4 +114,55 @@ export const PROVIDER_STATUS_TONE: Record<
   active: 'ok',
   hiring: 'info',
   offboarded: 'neutral',
+}
+
+/** Tipos de componente da proposta (design.md › Microcopy). */
+export const COMPONENT_KIND_LABELS: Record<'squad' | 'infra' | 'licenses' | 'vendors' | 'media_other', string> = {
+  squad: 'Squad',
+  infra: 'Infra e cloud',
+  licenses: 'Licenças e ferramentas',
+  vendors: 'Fornecedores e terceiros',
+  media_other: 'Mídia e outros',
+}
+
+export type ProposalStatusKey = 'draft' | 'in_approval' | 'approved' | 'sent' | 'negotiating' | 'won' | 'lost'
+
+export const PROPOSAL_STATUS_LABELS: Record<ProposalStatusKey, string> = {
+  draft: 'Rascunho',
+  in_approval: 'Em aprovação',
+  approved: 'Aprovada',
+  sent: 'Enviada',
+  negotiating: 'Em negociação',
+  won: 'Ganha',
+  lost: 'Perdida',
+}
+
+export const PROPOSAL_STATUS_TONE: Record<ProposalStatusKey, 'ok' | 'info' | 'neutral'> = {
+  draft: 'neutral',
+  in_approval: 'info',
+  approved: 'ok',
+  sent: 'info',
+  negotiating: 'info',
+  won: 'ok',
+  lost: 'neutral',
+}
+
+export const BILLING_MODEL_LABELS: Record<'monthly_allocation' | 'fixed_scope' | 'hour_bank', string> = {
+  monthly_allocation: 'Alocação mensal',
+  fixed_scope: 'Escopo fechado',
+  hour_bank: 'Banco de horas',
+}
+
+export const LOSS_REASON_LABELS: Record<'price' | 'scope' | 'deadline' | 'competition' | 'other', string> = {
+  price: 'Preço',
+  scope: 'Escopo',
+  deadline: 'Prazo',
+  competition: 'Concorrência',
+  other: 'Outro',
+}
+
+export const VERSION_OUTCOME_LABELS: Record<'approved' | 'rejected' | 'superseded', { label: string; tone: 'ok' | 'crit' | 'neutral' }> = {
+  approved: { label: 'Aprovada', tone: 'ok' },
+  rejected: { label: 'Reprovada', tone: 'crit' },
+  superseded: { label: 'Substituída', tone: 'neutral' },
 }
